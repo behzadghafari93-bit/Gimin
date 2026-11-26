@@ -1,0 +1,2867 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>جمینای ترید | دستیار هوشمند تحلیل بازار طلا و ارز</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" />
+  <style>
+    :root {
+      --g-bg: #F8FAFC;
+      --g-surface: #FFFFFF;
+      --g-surface-alt: #F1F5F9;
+      --g-border: #E2E8F0;
+      --g-text: #1E293B;
+      --g-muted: #64748B;
+      --g-blue: #1A73E8;
+      --g-blue-soft: #E8F0FE;
+      --g-green: #137333;
+      --g-green-soft: #E6F4EA;
+      --g-red: #C5221F;
+      --g-red-soft: #FCE8E6;
+      --g-amber: #B06000;
+      --g-amber-soft: #FEF7E0;
+    }
+
+    body.dark-mode {
+      --g-bg: #0B1120;
+      --g-surface: #151F32;
+      --g-surface-alt: #1E293B;
+      --g-border: #2D3B55;
+      --g-text: #F1F5F9;
+      --g-muted: #94A3B8;
+      --g-blue: #60A5FA;
+      --g-blue-soft: rgba(59, 130, 246, 0.16);
+      --g-green: #34D399;
+      --g-green-soft: rgba(16, 185, 129, 0.16);
+      --g-red: #F87171;
+      --g-red-soft: rgba(239, 68, 68, 0.16);
+      --g-amber: #FBBF24;
+      --g-amber-soft: rgba(245, 158, 11, 0.16);
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: 'Vazirmatn', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    body {
+      background-color: var(--g-bg);
+      color: var(--g-text);
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    .g-card {
+      background-color: var(--g-surface);
+      border: 1px solid var(--g-border);
+      border-radius: 1.25rem;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03), 0 4px 12px rgba(15, 23, 42, 0.02);
+      transition: all 0.2s ease;
+    }
+
+    .g-card-hover:hover {
+      border-color: #93C5FD;
+      box-shadow: 0 6px 20px rgba(26, 115, 232, 0.08);
+      transform: translateY(-1px);
+    }
+
+    .g-surface-alt {
+      background-color: var(--g-surface-alt);
+    }
+
+    .g-border {
+      border-color: var(--g-border);
+    }
+
+    .g-muted {
+      color: var(--g-muted);
+    }
+
+    .gemini-gradient {
+      background: linear-gradient(135deg, #1A73E8 0%, #7C3AED 55%, #DB2777 100%);
+    }
+
+    .gemini-soft-banner {
+      background: linear-gradient(135deg, rgba(26, 115, 232, 0.08) 0%, rgba(124, 58, 237, 0.08) 60%, rgba(219, 39, 119, 0.07) 100%);
+      border: 1px solid rgba(124, 58, 237, 0.2);
+    }
+
+    .gemini-text {
+      background: linear-gradient(135deg, #1A73E8 0%, #7C3AED 60%, #DB2777 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .badge-buy {
+      background-color: var(--g-green-soft);
+      color: var(--g-green);
+    }
+
+    .badge-sell {
+      background-color: var(--g-red-soft);
+      color: var(--g-red);
+    }
+
+    .badge-wait {
+      background-color: var(--g-amber-soft);
+      color: var(--g-amber);
+    }
+
+    .badge-info {
+      background-color: var(--g-blue-soft);
+      color: var(--g-blue);
+    }
+
+    .num-ltr {
+      direction: ltr;
+      display: inline-block;
+      font-feature-settings: "tnum";
+      font-variant-numeric: tabular-nums;
+    }
+
+    .tab-btn.active {
+      background-color: #1A73E8;
+      color: #FFFFFF;
+      box-shadow: 0 4px 12px rgba(26, 115, 232, 0.25);
+    }
+
+    .asset-card-active {
+      border: 2px solid #1A73E8 !important;
+      background: linear-gradient(180deg, rgba(26, 115, 232, 0.05) 0%, var(--g-surface) 100%);
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Navbar (Google / Gemini Material 3 Header) -->
+  <header class="sticky top-0 z-30 backdrop-blur-md bg-white/85 dark:bg-slate-900/85 border-b g-border" id="top-header">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand Identity -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-2xl gemini-gradient flex items-center justify-center text-white shadow-md">
+          <i data-lucide="sparkles" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-base sm:text-lg font-extrabold tracking-tight">جمینای ترید</h1>
+            <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full badge-info">نسخه اولیه v1.0</span>
+          </div>
+          <p class="text-xs g-muted">دستیار هوشمند تحلیل طلا، سکه و بازار ارز (داخلی و جهانی)</p>
+        </div>
+      </div>
+
+      <!-- Main Navigation Pills -->
+      <nav class="flex items-center gap-1.5 p-1 rounded-full g-surface-alt border g-border overflow-x-auto max-w-full" aria-label="منوی اصلی">
+        <button type="button" id="nav-analysis" onclick="switchTab('analysis')" class="tab-btn active flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition-all whitespace-nowrap">
+          <i data-lucide="candlestick-chart" class="w-4 h-4"></i>
+          <span>تحلیل و سیگنال ورود</span>
+        </button>
+        <button type="button" id="nav-news" onclick="switchTab('news')" class="tab-btn flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold g-muted hover:text-blue-600 transition-all whitespace-nowrap">
+          <i data-lucide="newspaper" class="w-4 h-4"></i>
+          <span>اخبار داخلی و خارجی</span>
+          <span class="px-1.5 py-0.2 text-[10px] rounded-full bg-blue-100 text-blue-700 font-bold">۸</span>
+        </button>
+        <button type="button" id="nav-calculator" onclick="switchTab('calculator')" class="tab-btn flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold g-muted hover:text-blue-600 transition-all whitespace-nowrap">
+          <i data-lucide="calculator" class="w-4 h-4"></i>
+          <span>محاسبه‌گر ورود و حباب</span>
+        </button>
+        <button type="button" id="nav-journal" onclick="switchTab('journal')" class="tab-btn flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold g-muted hover:text-blue-600 transition-all whitespace-nowrap">
+          <i data-lucide="bookmark-check" class="w-4 h-4"></i>
+          <span>برنامه ترید من</span>
+          <span id="journal-count-badge" class="px-1.5 py-0.2 text-[10px] rounded-full bg-emerald-100 text-emerald-800 font-bold">۳</span>
+        </button>
+        <button type="button" id="nav-pro" onclick="switchTab('pro')" class="tab-btn flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold g-muted hover:text-blue-600 transition-all whitespace-nowrap">
+          <i data-lucide="cpu" class="w-4 h-4"></i>
+          <span>ابزارهای پیشرفته (Pro)</span>
+          <span class="px-1.5 py-0.2 text-[10px] rounded-full bg-purple-100 text-purple-700 font-bold">جدید</span>
+        </button>
+      </nav>
+
+      <!-- Status & Theme Toggle -->
+      <div class="flex items-center gap-2">
+        <div class="hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-full g-surface-alt border g-border text-xs">
+          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+          <span class="g-muted">بروزرسانی داده:</span>
+          <span class="font-bold">۵ آذر ۱۴۰۵ (۲۶ نوامبر ۲۰۲۶)</span>
+        </div>
+        <button type="button" id="theme-toggle-btn" onclick="toggleTheme()" class="p-2 rounded-full g-surface-alt border g-border hover:border-blue-400 transition-all" title="تغییر تم روشن / تیره">
+          <i data-lucide="moon" id="theme-icon" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Quick Interactive Market Ticker Strip -->
+    <div class="border-t g-border g-surface-alt/70 px-4 py-2 overflow-x-auto">
+      <div class="max-w-7xl mx-auto flex items-center gap-2.5 text-xs whitespace-nowrap" id="ticker-strip">
+        <!-- Populated dynamically via JS -->
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace Container -->
+  <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 flex-1 space-y-6">
+
+    <!-- ==================== TAB 1: ANALYSIS & SIGNALS ==================== -->
+    <section id="view-analysis" class="space-y-6">
+
+      <!-- Gemini Market Pulse Summary Banner -->
+      <div class="gemini-soft-banner rounded-3xl p-4 sm:p-5 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
+        <div class="flex items-start gap-3.5">
+          <div class="w-11 h-11 rounded-2xl gemini-gradient flex items-center justify-center text-white shrink-0 shadow">
+            <i data-lucide="brain-circuit" class="w-6 h-6"></i>
+          </div>
+          <div class="space-y-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-xs font-extrabold uppercase tracking-wider gemini-text">جمع‌بندی هوشمند جمینای از وضعیت امروز بازار</span>
+              <span class="text-[11px] px-2.5 py-0.5 rounded-full badge-wait font-semibold">واگرایی دلار داخلی و اونس جهانی</span>
+            </div>
+            <p class="text-xs sm:text-sm leading-relaxed">
+              در بازار داخلی، جهش <strong>دلار آزاد به کانال ۲۸۶٬۰۰۰ تومان</strong> محرک اصلی رشد ۸ درصدی <strong>طلای ۱۸ عیار (۲۵٫۳ میلیون تومان)</strong> و <strong>سکه امامی (۲۶۲٫۷ میلیون تومان)</strong> بوده است؛ اما به‌دلیل قرارگیری اونس جهانی زیر ۳٬۶۰۰ دلار (<strong>۳٬۵۷۳٫۳۴ دلار</strong>) و ایجاد حباب ۴٫۵٪ در طلا و ۱۰٫۵٪ در سکه، <strong>ورود هیجانی در سقف توصیه نمی‌شود</strong> و بهترین نقطه ورود، خرید پله‌ای در اصلاح به سطوح حمایتی یا پس از تثبیت بالای مقاومت‌های کلیدی است.
+            </p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 shrink-0 self-end lg:self-center">
+          <button type="button" onclick="switchTab('news')" class="px-3.5 py-2 rounded-full text-xs font-bold bg-white dark:bg-slate-800 border g-border hover:border-blue-500 flex items-center gap-1.5 shadow-sm transition-all">
+            <i data-lucide="newspaper" class="w-3.5 h-3.5 text-blue-600"></i>
+            <span>بررسی اخبار محرک</span>
+          </button>
+          <button type="button" onclick="openAssetInCalculator(appState.selectedAssetId)" class="px-3.5 py-2 rounded-full text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white flex items-center gap-1.5 shadow-sm transition-all">
+            <i data-lucide="calculator" class="w-3.5 h-3.5"></i>
+            <span>محاسبه حجم و ریسک ورود</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Market Scope Filter Bar & Asset Selector Cards -->
+      <div class="space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-2">
+            <i data-lucide="layers" class="w-4 h-4 text-blue-600"></i>
+            <h2 class="text-sm sm:text-base font-bold">انتخاب نماد برای دریافت نقطه ورود و خروج</h2>
+          </div>
+          <div class="flex items-center gap-1.5 p-1 rounded-full g-surface-alt border g-border text-xs">
+            <button type="button" id="scope-all" onclick="setMarketScope('all')" class="px-3 py-1 rounded-full font-bold bg-blue-600 text-white transition-all">همه بازارها (۶)</button>
+            <button type="button" id="scope-domestic" onclick="setMarketScope('domestic')" class="px-3 py-1 rounded-full font-semibold g-muted hover:text-blue-600 transition-all">بازار داخلی ایران (۳)</button>
+            <button type="button" id="scope-global" onclick="setMarketScope('global')" class="px-3 py-1 rounded-full font-semibold g-muted hover:text-blue-600 transition-all">بازار جهانی فارکس (۳)</button>
+          </div>
+        </div>
+
+        <!-- 6 Grounded Asset Cards Grid -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5" id="asset-cards-grid">
+          <!-- Populated dynamically via JS -->
+        </div>
+      </div>
+
+      <!-- Selected Asset Deep Analysis & Entry/Exit Recommendation Workspace -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+        <!-- Right Column (7 cols): Interactive Chart & Technical Levels Table -->
+        <div class="lg:col-span-7 g-card p-5 space-y-5">
+          <div class="flex flex-wrap items-start justify-between gap-3 border-b g-border pb-4">
+            <div class="space-y-1">
+              <div class="flex items-center gap-2">
+                <span id="detail-scope-badge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full badge-info">بازار داخلی</span>
+                <h3 id="detail-asset-name" class="text-lg font-extrabold">طلای ۱۸ عیار (گرم ۷۵۰)</h3>
+                <span id="detail-asset-symbol" class="text-xs g-muted font-mono">IR_GOLD18K</span>
+              </div>
+              <p id="detail-asset-subtitle" class="text-xs g-muted">تحلیل سطوح حمایت، مقاومت و محدوده ورود کم‌ریسک</p>
+            </div>
+
+            <!-- Timeframe Selector -->
+            <div class="flex items-center gap-1.5 p-1 rounded-full g-surface-alt border g-border text-xs">
+              <button type="button" id="tf-h4" onclick="setChartTimeframe('h4')" class="px-3 py-1 rounded-full font-bold bg-blue-600 text-white transition-all">نوسان ۴ ساعته (H4)</button>
+              <button type="button" id="tf-d1" onclick="setChartTimeframe('d1')" class="px-3 py-1 rounded-full font-semibold g-muted hover:text-blue-600 transition-all">روند روزانه (D1)</button>
+            </div>
+          </div>
+
+          <!-- Key Price & Technical Indicators Strip -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+            <div class="p-3 rounded-2xl g-surface-alt">
+              <span class="text-[11px] g-muted block">قیمت فعلی بازار</span>
+              <span id="detail-current-price" class="text-sm sm:text-base font-extrabold mt-0.5 block">۲۵٬۳۰۰٬۰۰۰ تومان</span>
+            </div>
+            <div class="p-3 rounded-2xl g-surface-alt">
+              <span class="text-[11px] g-muted block">تغییر و مومنتوم</span>
+              <span id="detail-change-text" class="text-sm sm:text-base font-extrabold mt-0.5 block text-emerald-600">+۸.۰٪ (جهش آذر)</span>
+            </div>
+            <div class="p-3 rounded-2xl g-surface-alt">
+              <span class="text-[11px] g-muted block">شاخص قدرت نسبی (RSI)</span>
+              <div class="flex items-center gap-1.5 mt-0.5">
+                <span id="detail-rsi-val" class="text-sm sm:text-base font-extrabold">۶۴</span>
+                <span id="detail-rsi-label" class="text-[11px] px-2 py-0.5 rounded-full badge-wait font-semibold">نزدیک اشباع</span>
+              </div>
+            </div>
+            <div class="p-3 rounded-2xl g-surface-alt">
+              <span class="text-[11px] g-muted block">ارزش ذاتی / وضعیت حباب</span>
+              <span id="detail-bubble-val" class="text-xs sm:text-sm font-extrabold mt-1 block">حباب +۴.۵۵٪ (۱.۱ م)</span>
+            </div>
+          </div>
+
+          <!-- Chart.js Container (Fixed Height Rule 4) -->
+          <div class="space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs g-muted">
+              <span>نمودار قیمت به همراه خطوط مقاومت، نقطه ورود پیشنهادی و حمایت کلیدی</span>
+              <div class="flex items-center gap-3">
+                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-blue-600 inline-block"></span> قیمت</span>
+                <span class="flex items-center gap-1"><span class="w-2.5 h-0.5 bg-emerald-600 inline-block"></span> محدوده ورود</span>
+                <span class="flex items-center gap-1"><span class="w-2.5 h-0.5 bg-rose-600 inline-block"></span> مقاومت</span>
+                <span class="flex items-center gap-1"><span class="w-2.5 h-0.5 bg-amber-500 inline-block"></span> حمایت</span>
+              </div>
+            </div>
+            <div class="relative h-72 w-full p-2 rounded-2xl g-surface-alt border g-border">
+              <canvas id="assetPriceChart"></canvas>
+            </div>
+          </div>
+
+          <!-- Support & Resistance Pivot Ladder -->
+          <div class="space-y-2.5">
+            <h4 class="text-xs font-bold g-muted flex items-center gap-1.5">
+              <i data-lucide="git-commit-horizontal" class="w-4 h-4 text-blue-600"></i>
+              <span>نردبان سطوح حمایت و مقاومت کلیدی (مستند به داده‌های تکنیکال)</span>
+            </h4>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="sr-ladder-container">
+              <!-- Populated dynamically via JS -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Left Column (5 cols): Actionable Entry & Exit Trading Plan -->
+        <div class="lg:col-span-5 space-y-4">
+          <div class="g-card p-5 space-y-4 border-t-4 border-t-blue-600">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <div class="w-8 h-8 rounded-xl gemini-gradient flex items-center justify-center text-white">
+                  <i data-lucide="compass" class="w-4 h-4"></i>
+                </div>
+                <div>
+                  <h3 class="text-sm sm:text-base font-extrabold">پیشنهاد زمان ورود و خروج ترید</h3>
+                  <p class="text-[11px] g-muted">استراتژی معاملاتی بر اساس ساختار فعلی بازار</p>
+                </div>
+              </div>
+              <span id="signal-verdict-badge" class="text-xs font-extrabold px-3 py-1 rounded-full badge-buy">خرید در اصلاح</span>
+            </div>
+
+            <!-- Main Strategy Callout -->
+            <div class="p-3.5 rounded-2xl g-surface-alt border g-border space-y-1.5">
+              <div class="text-xs font-bold text-blue-600 flex items-center gap-1.5">
+                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                <span id="signal-headline">صبر برای اصلاح به سمت ارزش ذاتی یا شکست ۲۶.۶ میلیون</span>
+              </div>
+              <p id="signal-rationale" class="text-xs leading-relaxed g-muted"></p>
+            </div>
+
+            <!-- Step-by-Step Entry / TP / SL Cards -->
+            <div class="space-y-2.5">
+              <!-- Buy / Pullback Entry -->
+              <div class="p-3.5 rounded-2xl border border-emerald-200 dark:border-emerald-800/60 bg-emerald-50/50 dark:bg-emerald-950/20 flex items-start justify-between gap-3">
+                <div class="space-y-0.5">
+                  <span class="text-[11px] font-bold text-emerald-700 dark:text-emerald-400 flex items-center gap-1">
+                    <i data-lucide="log-in" class="w-3.5 h-3.5"></i>
+                    <span id="entry-primary-label">نقطه ورود اول (خرید کم‌ریسک در اصلاح)</span>
+                  </span>
+                  <p id="entry-primary-desc" class="text-[11px] g-muted">نزدیک به حمایت اول و ارزش ذاتی بدون حباب</p>
+                </div>
+                <span id="entry-primary-value" class="text-xs sm:text-sm font-extrabold text-emerald-700 dark:text-emerald-400 whitespace-nowrap">۲۴٬۴۰۰٬۰۰۰ تومان</span>
+              </div>
+
+              <!-- Secondary / Breakout Entry -->
+              <div class="p-3.5 rounded-2xl border border-blue-200 dark:border-blue-800/60 bg-blue-50/50 dark:bg-blue-950/20 flex items-start justify-between gap-3">
+                <div class="space-y-0.5">
+                  <span class="text-[11px] font-bold text-blue-700 dark:text-blue-400 flex items-center gap-1">
+                    <i data-lucide="trending-up" class="w-3.5 h-3.5"></i>
+                    <span id="entry-secondary-label">نقطه ورود دوم (در صورت شکست مقاومت)</span>
+                  </span>
+                  <p id="entry-secondary-desc" class="text-[11px] g-muted">تثبیت کندل ۴ ساعته با حجم بالا بالای مقاومت</p>
+                </div>
+                <span id="entry-secondary-value" class="text-xs sm:text-sm font-extrabold text-blue-700 dark:text-blue-400 whitespace-nowrap">۲۶٬۶۵۰٬۰۰۰ تومان</span>
+              </div>
+
+              <!-- Take Profit Targets (Exit for Profit) -->
+              <div class="p-3.5 rounded-2xl border border-indigo-200 dark:border-indigo-800/60 bg-indigo-50/40 dark:bg-indigo-950/20 flex items-start justify-between gap-3">
+                <div class="space-y-0.5">
+                  <span class="text-[11px] font-bold text-indigo-700 dark:text-indigo-400 flex items-center gap-1">
+                    <i data-lucide="target" class="w-3.5 h-3.5"></i>
+                    <span>نقاط خروج سود و فروش (Take Profit 1 & 2)</span>
+                  </span>
+                  <p id="tp-desc" class="text-[11px] g-muted">خروج ۵۰٪ حجم در پله اول و ۵۰٪ در سقف تاریخی</p>
+                </div>
+                <div class="text-left">
+                  <span id="tp1-value" class="text-xs sm:text-sm font-extrabold text-indigo-700 dark:text-indigo-400 block whitespace-nowrap">۲۶٬۳۰۰٬۰۰۰ تومان</span>
+                  <span id="tp2-value" class="text-[11px] font-bold g-muted block whitespace-nowrap">تارگت ۲: ۲۷٬۰۰۰٬۰۰۰</span>
+                </div>
+              </div>
+
+              <!-- Stop Loss (Emergency Exit) -->
+              <div class="p-3.5 rounded-2xl border border-rose-200 dark:border-rose-800/60 bg-rose-50/50 dark:bg-rose-950/20 flex items-start justify-between gap-3">
+                <div class="space-y-0.5">
+                  <span class="text-[11px] font-bold text-rose-700 dark:text-rose-400 flex items-center gap-1">
+                    <i data-lucide="shield-alert" class="w-3.5 h-3.5"></i>
+                    <span>حد ضرر و خروج اضطراری (Stop Loss)</span>
+                  </span>
+                  <p id="sl-desc" class="text-[11px] g-muted">در صورت تثبیت زیر این سطح، سناریوی صعودی باطل می‌شود</p>
+                </div>
+                <span id="sl-value" class="text-xs sm:text-sm font-extrabold text-rose-700 dark:text-rose-400 whitespace-nowrap">۲۳٬۹۰۰٬۰۰۰ تومان</span>
+              </div>
+            </div>
+
+            <!-- Action Buttons & Grounded Source Link -->
+            <div class="pt-2 border-t g-border flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5">
+              <div class="flex items-center gap-2">
+                <button type="button" onclick="openAssetInCalculator(appState.selectedAssetId)" class="flex-1 sm:flex-initial px-3.5 py-2 rounded-full text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white flex items-center justify-center gap-1.5 transition-all">
+                  <i data-lucide="sliders" class="w-3.5 h-3.5"></i>
+                  <span>شبیه‌سازی در ماشین‌حساب</span>
+                </button>
+                <button type="button" onclick="quickSaveCurrentSetup()" class="px-3.5 py-2 rounded-full text-xs font-bold g-surface-alt border g-border hover:border-blue-500 flex items-center justify-center gap-1.5 transition-all">
+                  <i data-lucide="bookmark-plus" class="w-3.5 h-3.5 text-blue-600"></i>
+                  <span>ثبت در برنامه ترید</span>
+                </button>
+              </div>
+              <a id="detail-source-link" href="https://www.tgju.org/news/4007228/%D8%AC%D9%87%D8%B4-%DB%B8-%D8%AF%D8%B1%D8%B5%D8%AF%DB%8C-%D8%B7%D9%84%D8%A7%DB%8C-%DB%B1%DB%B8-%D8%B9%DB%8C%D8%A7%D8%B1-%D8%AF%D9%84%D8%A7%D8%B1-%D8%AA%D8%A7-%DA%A9%D8%AC%D8%A7-%D9%85%DB%8C-%D8%AA%D9%88%D8%A7%D9%86%D8%AF-%D8%B7%D9%84%D8%A7-%D8%B1%D8%A7-%D8%A8%D8%A7%D9%84%D8%A7-%D8%A8%D8%A8%D8%B1%D8%AF" target="_blank" rel="noopener noreferrer" class="text-[11px] font-bold text-blue-600 hover:underline flex items-center justify-center gap-1">
+                <span id="detail-source-name">منبع: شبکه اطلاع‌رسانی طلا و ارز</span>
+                <i data-lucide="external-link" class="w-3 h-3"></i>
+              </a>
+            </div>
+          </div>
+
+          <!-- Related News Preview Card for Selected Asset -->
+          <div class="g-card p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold flex items-center gap-1.5">
+                <i data-lucide="radio" class="w-4 h-4 text-purple-600"></i>
+                <span>مهم‌ترین خبر مؤثر بر این نماد</span>
+              </span>
+              <button type="button" onclick="switchTab('news')" class="text-[11px] font-bold text-blue-600 hover:underline">همه اخبار ←</button>
+            </div>
+            <div id="asset-related-news-box" class="p-3 rounded-2xl g-surface-alt space-y-1.5">
+              <!-- Populated dynamically via JS -->
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: DOMESTIC & GLOBAL NEWS HUB ==================== -->
+    <section id="view-news" class="hidden space-y-6">
+
+      <!-- Dual Market Fundamental Comparison Header -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="g-card p-5 border-r-4 border-r-blue-600 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-blue-600 flex items-center gap-1.5">
+              <i data-lucide="landmark" class="w-4 h-4"></i>
+              <span>نبض اخبار داخلی ایران (طلا، سکه و دلار)</span>
+            </span>
+            <span class="text-[11px] px-2.5 py-0.5 rounded-full badge-buy font-bold">محرک ارزی فعال</span>
+          </div>
+          <p class="text-xs leading-relaxed g-muted">
+            عبور دلار آزاد از مقاومت ۲۷۴ و ۲۸۰ هزار تومان و رسیدن به <strong>۲۸۶٬۰۰۰ تومان</strong> باعث جهش ۸ درصدی طلای ۱۸ عیار و رشد ۱۷ میلیون تومانی سکه امامی شده است. در سمت مقابل، اعلام <strong>حراج شمش طلا در ۸ و ۱۰ آذر</strong> و ورود محموله اسکناس ارزی، عرضه در سقف ۲۶ میلیون (طلا) و ۲۶۸ میلیون (سکه) را فعال کرده است.
+          </p>
+        </div>
+
+        <div class="g-card p-5 border-r-4 border-r-purple-600 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-purple-600 flex items-center gap-1.5">
+              <i data-lucide="globe" class="w-4 h-4"></i>
+              <span>نبض اخبار خارجی و جهانی (اونس، فدرال رزرو و فارکس)</span>
+            </span>
+            <span class="text-[11px] px-2.5 py-0.5 rounded-full badge-wait font-bold">فشار نرخ بهره و تعرفه‌ها</span>
+          </div>
+          <p class="text-xs leading-relaxed g-muted">
+            تورم هسته PCE آمریکا (<strong>۳٫۳٪ سالانه</strong>) احتمال افزایش نرخ بهره فدرال رزرو در نشست ۹ دسامبر را به <strong>۹۳٫۵٪</strong> رسانده و شاخص دلار (DXY) را بالای <strong>۱۰۴٫۰۰</strong> نگه داشته است. با این حال، بستن موقعیت‌های فروش پیش از تعطیلات شکرگزاری آمریکا و خرید ۲۳ ماهه بانک مرکزی چین، اونس طلا را از کف ۳٬۴۹۶ دلار به <strong>۳٬۵۷۳٫۳۴ دلار</strong> بازگردانده است.
+          </p>
+        </div>
+      </div>
+
+      <!-- News Filter Toolbar -->
+      <div class="g-card p-4 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
+        <!-- Domestic vs Global Category Filter -->
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button type="button" id="news-cat-all" onclick="setNewsCategory('all')" class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-blue-600 text-white transition-all">همه اخبار (۸)</button>
+          <button type="button" id="news-cat-domestic" onclick="setNewsCategory('domestic')" class="px-3.5 py-1.5 rounded-full text-xs font-semibold g-surface-alt g-muted hover:text-blue-600 transition-all">اخبار داخلی ایران (۴)</button>
+          <button type="button" id="news-cat-global" onclick="setNewsCategory('global')" class="px-3.5 py-1.5 rounded-full text-xs font-semibold g-surface-alt g-muted hover:text-blue-600 transition-all">اخبار خارجی و فارکس (۴)</button>
+        </div>
+
+        <!-- Sentiment & Search Filter -->
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="news-impact-select" onchange="setNewsImpact(this.value)" class="px-3 py-1.5 rounded-full text-xs font-semibold g-surface-alt border g-border focus:outline-none focus:border-blue-500">
+            <option value="all">همه اثرات معاملاتی</option>
+            <option value="bullish">اثر صعودی (Bullish)</option>
+            <option value="bearish">اثر نزولی (Bearish)</option>
+            <option value="neutral">هشدار حباب / نوسانی</option>
+          </select>
+          <div class="relative flex-1 sm:w-60">
+            <input type="text" id="news-search-input" oninput="setNewsSearch(this.value)" placeholder="جستجو در اخبار (مثلاً: سکه، PCE، شمش)..." class="w-full pl-3 pr-8 py-1.5 rounded-full text-xs g-surface-alt border g-border focus:outline-none focus:border-blue-500" />
+            <i data-lucide="search" class="w-3.5 h-3.5 g-muted absolute right-3 top-2.5"></i>
+          </div>
+        </div>
+      </div>
+
+      <!-- News Cards Grid -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="news-cards-container">
+        <!-- Populated dynamically via JS -->
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: ENTRY & BUBBLE CALCULATOR ==================== -->
+    <section id="view-calculator" class="hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- Position & Risk/Reward Simulator (7 cols) -->
+        <div class="lg:col-span-7 g-card p-5 sm:p-6 space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b g-border pb-4">
+            <div class="flex items-center gap-2.5">
+              <div class="w-9 h-9 rounded-2xl bg-blue-100 text-blue-700 flex items-center justify-center">
+                <i data-lucide="calculator" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <h2 class="text-base font-extrabold">شبیه‌ساز نقطه ورود، حد ضرر و نسبت ریسک به ریوارد</h2>
+                <p class="text-xs g-muted">پیش از ورود به معامله، بهینه بودن نقطه خرید یا فروش خود را بسنجید</p>
+              </div>
+            </div>
+            <button type="button" onclick="loadAiPresetIntoCalculator()" class="px-3 py-1.5 rounded-full text-xs font-bold badge-info hover:opacity-90 flex items-center gap-1">
+              <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+              <span>جایگذاری اعداد پیشنهادی جمینای</span>
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+            <div>
+              <label for="calc-asset-select" class="block text-xs font-bold mb-1.5">انتخاب دارایی</label>
+              <select id="calc-asset-select" onchange="onCalcAssetChange(this.value)" class="w-full px-3 py-2 rounded-xl text-xs font-bold g-surface-alt border g-border focus:outline-none focus:border-blue-500">
+                <option value="gold18">طلای ۱۸ عیار (تومان)</option>
+                <option value="sekkeh">سکه امامی (تومان)</option>
+                <option value="usdirr">دلار آزاد ایران (تومان)</option>
+                <option value="xauusd">اونس جهانی طلا (دلار)</option>
+                <option value="eurusd">یورو به دلار (EUR/USD)</option>
+                <option value="dxy">شاخص دلار (DXY)</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="calc-direction-select" class="block text-xs font-bold mb-1.5">جهت معامله</label>
+              <select id="calc-direction-select" onchange="runPositionCalculator()" class="w-full px-3 py-2 rounded-xl text-xs font-bold g-surface-alt border g-border focus:outline-none focus:border-blue-500">
+                <option value="long">خرید (Long / Buy)</option>
+                <option value="short">فروش (Short / Sell)</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="calc-capital-input" class="block text-xs font-bold mb-1.5">سرمایه اختصاص‌یافته (<span id="calc-unit-label">تومان</span>)</label>
+              <input type="number" id="calc-capital-input" oninput="runPositionCalculator()" value="100000000" step="any" class="w-full px-3 py-2 rounded-xl text-xs font-bold g-surface-alt border g-border focus:outline-none focus:border-blue-500 num-ltr" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+            <div>
+              <label for="calc-entry-input" class="block text-xs font-bold mb-1.5 text-blue-600">قیمت ورود شما (Entry)</label>
+              <input type="number" id="calc-entry-input" oninput="runPositionCalculator()" value="24400000" step="any" class="w-full px-3 py-2 rounded-xl text-xs font-bold g-surface-alt border border-blue-300 focus:outline-none focus:border-blue-600 num-ltr" />
+            </div>
+            <div>
+              <label for="calc-tp-input" class="block text-xs font-bold mb-1.5 text-emerald-600">هدف خروج با سود (Take Profit)</label>
+              <input type="number" id="calc-tp-input" oninput="runPositionCalculator()" value="26300000" step="any" class="w-full px-3 py-2 rounded-xl text-xs font-bold g-surface-alt border border-emerald-300 focus:outline-none focus:border-emerald-600 num-ltr" />
+            </div>
+            <div>
+              <label for="calc-sl-input" class="block text-xs font-bold mb-1.5 text-rose-600">حد ضرر (Stop Loss)</label>
+              <input type="number" id="calc-sl-input" oninput="runPositionCalculator()" value="23900000" step="any" class="w-full px-3 py-2 rounded-xl text-xs font-bold g-surface-alt border border-rose-300 focus:outline-none focus:border-rose-600 num-ltr" />
+            </div>
+          </div>
+
+          <!-- Calculated Output Metrics -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
+            <div class="p-3.5 rounded-2xl g-surface-alt border g-border">
+              <span class="text-[11px] g-muted block">نسبت ریسک به ریوارد (R/R)</span>
+              <span id="calc-rr-output" class="text-base sm:text-lg font-extrabold mt-1 block text-blue-600">۱ : ۳.۸۰</span>
+            </div>
+            <div class="p-3.5 rounded-2xl g-surface-alt border g-border">
+              <span class="text-[11px] g-muted block">سود خالص در تارگت</span>
+              <span id="calc-profit-output" class="text-sm sm:text-base font-extrabold mt-1 block text-emerald-600">+۷٬۷۸۶٬۸۸۵ تومان</span>
+              <span id="calc-profit-pct" class="text-[11px] font-bold text-emerald-600">+۷.۷۹٪</span>
+            </div>
+            <div class="p-3.5 rounded-2xl g-surface-alt border g-border">
+              <span class="text-[11px] g-muted block">زیان احتمالی در حد ضرر</span>
+              <span id="calc-loss-output" class="text-sm sm:text-base font-extrabold mt-1 block text-rose-600">-۲٬۰۴۹٬۱۸۰ تومان</span>
+              <span id="calc-loss-pct" class="text-[11px] font-bold text-rose-600">-۲.۰۵٪</span>
+            </div>
+            <div class="p-3.5 rounded-2xl g-surface-alt border g-border">
+              <span class="text-[11px] g-muted block">تعداد واحد قابل خرید</span>
+              <span id="calc-units-output" class="text-sm sm:text-base font-extrabold mt-1 block">۴.۱۰ واحد</span>
+            </div>
+          </div>
+
+          <!-- Gemini Quality Verdict on User's Setup -->
+          <div id="calc-verdict-box" class="p-4 rounded-2xl border g-border g-surface-alt flex items-start gap-3">
+            <i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-600 shrink-0 mt-0.5"></i>
+            <div class="space-y-1 text-xs">
+              <div id="calc-verdict-title" class="font-extrabold text-emerald-700 dark:text-emerald-400">ستاپ معاملاتی استاندارد و کم‌ریسک (R/R بالای ۱.۵)</div>
+              <p id="calc-verdict-desc" class="g-muted leading-relaxed">پاداش احتمالی این معامله ۳.۸ برابر ریسک آن است. ورود در سطح ۲۴٬۴۰۰٬۰۰۰ تومان حاشیه امن مناسبی نسبت به ارزش ذاتی ۲۴.۲ میلیون تومانی ایجاد می‌کند.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live Intrinsic Value & Bubble Calculator (5 cols) -->
+        <div class="lg:col-span-5 g-card p-5 sm:p-6 space-y-4">
+          <div class="flex items-center gap-2.5 border-b g-border pb-4">
+            <div class="w-9 h-9 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center">
+              <i data-lucide="scale" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h2 class="text-base font-extrabold">محاسبه‌گر زنده ارزش ذاتی و حباب طلا و سکه</h2>
+              <p class="text-xs g-muted">بررسی اثر تغییر دلار یا اونس جهانی بر ارزش واقعی</p>
+            </div>
+          </div>
+
+          <div class="space-y-3">
+            <div>
+              <div class="flex justify-between text-xs font-bold mb-1">
+                <label for="bubble-usd-input">نرخ دلار آزاد (تومان)</label>
+                <span id="bubble-usd-display" class="text-blue-600 num-ltr">286,000</span>
+              </div>
+              <input type="range" id="bubble-usd-input" min="250000" max="330000" step="500" value="286000" oninput="runBubbleCalculator()" class="w-full accent-blue-600" />
+            </div>
+
+            <div>
+              <div class="flex justify-between text-xs font-bold mb-1">
+                <label for="bubble-ons-input">اونس جهانی طلا (دلار)</label>
+                <span id="bubble-ons-display" class="text-purple-600 num-ltr">$3,573.34</span>
+              </div>
+              <input type="range" id="bubble-ons-input" min="3200" max="4200" step="1" value="3573.34" oninput="runBubbleCalculator()" class="w-full accent-purple-600" />
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5 pt-1">
+              <div>
+                <label for="bubble-gold-market" class="block text-[11px] font-bold g-muted mb-1">قیمت بازار طلا ۱۸ عیار</label>
+                <input type="number" id="bubble-gold-market" value="25300000" oninput="runBubbleCalculator()" class="w-full px-3 py-1.5 rounded-xl text-xs font-bold g-surface-alt border g-border num-ltr" />
+              </div>
+              <div>
+                <label for="bubble-sekkeh-market" class="block text-[11px] font-bold g-muted mb-1">قیمت بازار سکه امامی</label>
+                <input type="number" id="bubble-sekkeh-market" value="262700000" oninput="runBubbleCalculator()" class="w-full px-3 py-1.5 rounded-xl text-xs font-bold g-surface-alt border g-border num-ltr" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Intrinsic Value Results -->
+          <div class="space-y-2.5 pt-2">
+            <div class="p-3.5 rounded-2xl g-surface-alt border g-border space-y-1.5">
+              <div class="flex items-center justify-between text-xs">
+                <span class="font-bold">ارزش ذاتی هر گرم طلای ۱۸ عیار:</span>
+                <span id="intrinsic-gold-val" class="font-extrabold text-blue-600">۲۴٬۶۴۰٬۰۰۰ تومان</span>
+              </div>
+              <div class="flex items-center justify-between text-xs">
+                <span class="g-muted">حباب فعلی نسبت به قیمت بازار:</span>
+                <span id="bubble-gold-pct" class="font-bold px-2 py-0.5 rounded-full badge-wait">+۲.۶۸٪ (۶۶۰ هزار تومان)</span>
+              </div>
+            </div>
+
+            <div class="p-3.5 rounded-2xl g-surface-alt border g-border space-y-1.5">
+              <div class="flex items-center justify-between text-xs">
+                <span class="font-bold">ارزش ذاتی سکه امامی (با حق ضرب):</span>
+                <span id="intrinsic-sekkeh-val" class="font-extrabold text-purple-600">۲۴۱٬۱۵۰٬۰۰۰ تومان</span>
+              </div>
+              <div class="flex items-center justify-between text-xs">
+                <span class="g-muted">حباب فعلی سکه امامی:</span>
+                <span id="bubble-sekkeh-pct" class="font-bold px-2 py-0.5 rounded-full badge-wait">+۸.۹۴٪ (۲۱.۵ میلیون تومان)</span>
+              </div>
+            </div>
+          </div>
+
+          <button type="button" onclick="resetBubbleDefaults()" class="w-full py-2 rounded-full text-xs font-bold g-surface-alt border g-border hover:border-blue-400 transition-all">
+            بازگردانی به نرخ‌های واقعی امروز بازار (۵ آذر ۱۴۰۵)
+          </button>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: PERSONAL TRADE JOURNAL ==================== -->
+    <section id="view-journal" class="hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- Add Trade Plan Form (4 cols) -->
+        <div class="lg:col-span-4 g-card p-5 space-y-4">
+          <div class="flex items-center gap-2 border-b g-border pb-3">
+            <i data-lucide="plus-circle" class="w-5 h-5 text-blue-600"></i>
+            <h2 class="text-sm sm:text-base font-extrabold">ثبت برنامه ورود و خروج جدید</h2>
+          </div>
+
+          <div class="space-y-3 text-xs">
+            <div>
+              <label for="j-asset" class="block font-bold mb-1">نماد معاملاتی</label>
+              <select id="j-asset" class="w-full px-3 py-2 rounded-xl g-surface-alt border g-border font-bold">
+                <option value="طلای ۱۸ عیار">طلای ۱۸ عیار (گرم ۷۵۰)</option>
+                <option value="سکه امامی">سکه امامی (طرح جدید)</option>
+                <option value="دلار آزاد">دلار آزاد ایران (USD/IRR)</option>
+                <option value="اونس جهانی طلا (XAU/USD)">اونس جهانی طلا (XAU/USD)</option>
+                <option value="یورو/دلار (EUR/USD)">یورو/دلار (EUR/USD)</option>
+                <option value="شاخص دلار (DXY)">شاخص دلار (DXY)</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="j-type" class="block font-bold mb-1">استراتژی ورود</label>
+              <select id="j-type" class="w-full px-3 py-2 rounded-xl g-surface-alt border g-border font-bold">
+                <option value="خرید در اصلاح (Pullback)">خرید در اصلاح (Pullback)</option>
+                <option value="خرید در شکست مقاومت (Breakout)">خرید در شکست مقاومت (Breakout)</option>
+                <option value="فروش / شناسایی سود (Short / TP)">فروش / شناسایی سود (Short / TP)</option>
+              </select>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2">
+              <div>
+                <label for="j-entry" class="block font-bold mb-1">نقطه ورود</label>
+                <input type="text" id="j-entry" placeholder="24,400,000" class="w-full px-2.5 py-1.5 rounded-xl g-surface-alt border g-border num-ltr" />
+              </div>
+              <div>
+                <label for="j-tp" class="block font-bold mb-1">حد سود</label>
+                <input type="text" id="j-tp" placeholder="26,300,000" class="w-full px-2.5 py-1.5 rounded-xl g-surface-alt border g-border num-ltr" />
+              </div>
+              <div>
+                <label for="j-sl" class="block font-bold mb-1">حد ضرر</label>
+                <input type="text" id="j-sl" placeholder="23,900,000" class="w-full px-2.5 py-1.5 rounded-xl g-surface-alt border g-border num-ltr" />
+              </div>
+            </div>
+
+            <div>
+              <label for="j-note" class="block font-bold mb-1">یادداشت و شرط ورود</label>
+              <textarea id="j-note" rows="2" placeholder="مثلاً: ورود پله اول پس از اعلام نتیجه حراج شمش طلا..." class="w-full px-3 py-2 rounded-xl g-surface-alt border g-border"></textarea>
+            </div>
+
+            <button type="button" onclick="addJournalEntry()" class="w-full py-2.5 rounded-full font-bold bg-blue-600 hover:bg-blue-700 text-white shadow-sm transition-all flex items-center justify-center gap-1.5">
+              <i data-lucide="save" class="w-4 h-4"></i>
+              <span>ذخیره در لیست پیگیری</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Saved Trade Setups List (8 cols) -->
+        <div class="lg:col-span-8 g-card p-5 space-y-4">
+          <div class="flex items-center justify-between border-b g-border pb-3">
+            <div class="flex items-center gap-2">
+              <i data-lucide="list-checks" class="w-5 h-5 text-emerald-600"></i>
+              <h2 class="text-sm sm:text-base font-extrabold">ستاپ‌ها و نقاط ورود ذخیره‌شده شما</h2>
+            </div>
+            <span class="text-xs g-muted">با قابلیت تغییر وضعیت معامله</span>
+          </div>
+
+          <div id="journal-list-container" class="space-y-3">
+            <!-- Populated dynamically via JS -->
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ==================== TAB 5: PRO TRADER SUITE (ALL 3 NEW MODULES) ==================== -->
+    <section id="view-pro" class="hidden space-y-6">
+
+      <!-- Pro Header Banner -->
+      <div class="gemini-soft-banner rounded-3xl p-4 sm:p-5 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+        <div class="flex items-start gap-3.5">
+          <div class="w-11 h-11 rounded-2xl gemini-gradient flex items-center justify-center text-white shrink-0 shadow">
+            <i data-lucide="cpu" class="w-6 h-6"></i>
+          </div>
+          <div class="space-y-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-xs font-extrabold uppercase tracking-wider gemini-text">میز پیشرفته تریدر (نسخه Pro)</span>
+              <span class="text-[11px] px-2.5 py-0.5 rounded-full badge-info font-semibold">۳ ماژول تخصصی در یک نما</span>
+            </div>
+            <p class="text-xs sm:text-sm leading-relaxed">
+              این بخش بدون هیچ تغییری در ۴ تب اصلی قبلی اضافه شده و شامل <strong>۱) تحلیل طلای آبشده (مثقال)، تتر و صندوق‌های طلای بورس</strong>، <strong>۲) نمودار اندیکاتورهای پیشرفته (فیبوناچی، SMA20، VWAP و MACD)</strong> و <strong>۳) تقویم اقتصادی هفته به همراه چک‌لیست هوشمند تأیید نهایی ورود به معامله</strong> است.
+            </p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <a href="#pro-chart-anchor" class="px-3.5 py-2 rounded-full text-xs font-bold bg-white dark:bg-slate-800 border g-border hover:border-blue-500 transition-all">نمودار فیبوناچی و MACD</a>
+          <a href="#pro-calendar-anchor" class="px-3.5 py-2 rounded-full text-xs font-bold bg-blue-600 text-white hover:bg-blue-700 transition-all">تقویم و چک‌لیست ورود</a>
+        </div>
+      </div>
+
+      <!-- MODULE 1: ABSHODEH / MESGHAL, TETHER (USDT), AND GOLD ETFs -->
+      <div class="space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <i data-lucide="coins" class="w-5 h-5 text-blue-600"></i>
+            <h2 class="text-sm sm:text-base font-extrabold">۱. تحلیل و نقاط ورود و خروج طلای آبشده (مثقال)، تتر و صندوق‌های طلای بورس</h2>
+          </div>
+          <span class="text-xs g-muted">بر اساس داده‌های مستند شبکه اطلاع‌رسانی طلا و ارز (۵ آذر ۱۴۰۵)</span>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4" id="pro-assets-grid">
+          <!-- Populated dynamically via JS -->
+        </div>
+      </div>
+
+      <!-- MODULE 2: ADVANCED TECHNICAL INDICATORS CHART (FIBONACCI, SMA20, VWAP, MACD) -->
+      <div id="pro-chart-anchor" class="g-card p-5 sm:p-6 space-y-5">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b g-border pb-4">
+          <div class="space-y-1">
+            <div class="flex items-center gap-2">
+              <i data-lucide="activity" class="w-5 h-5 text-purple-600"></i>
+              <h2 class="text-sm sm:text-base font-extrabold">۲. آزمایشگاه اندیکاتورهای تکنیکال (فیبوناچی، SMA20، VWAP و مومنتوم MACD)</h2>
+            </div>
+            <p class="text-xs g-muted">بررسی موقعیت قیمت نسبت به میانگین متحرک ۲۰ دوره‌ای، قیمت وزنی حجم (VWAP) و ترازهای فیبوناچی</p>
+          </div>
+
+          <!-- Symbol & Overlay Toggles -->
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="pro-ind-symbol" onchange="updateProIndicatorChart()" class="px-3.5 py-1.5 rounded-full text-xs font-bold g-surface-alt border g-border focus:outline-none focus:border-blue-500">
+              <option value="xauusd">اونس جهانی طلا (XAU/USD)</option>
+              <option value="abshodeh">مثقال طلا و آبشده نقدی</option>
+              <option value="usdt">تتر بازار داخلی (USDT/IRR)</option>
+              <option value="eurusd">یورو به دلار (EUR/USD)</option>
+            </select>
+
+            <button type="button" id="toggle-fib-btn" onclick="toggleProLayer('fib')" class="px-3 py-1.5 rounded-full text-xs font-bold bg-blue-600 text-white transition-all">
+              سطوح فیبوناچی: فعال
+            </button>
+            <button type="button" id="toggle-ma-btn" onclick="toggleProLayer('ma')" class="px-3 py-1.5 rounded-full text-xs font-bold bg-purple-600 text-white transition-all">
+              SMA20 و VWAP: فعال
+            </button>
+          </div>
+        </div>
+
+        <!-- Indicator Readout Strip -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3" id="pro-indicator-readouts">
+          <!-- Populated dynamically via JS -->
+        </div>
+
+        <!-- Main Price + SMA20 + VWAP + Fib Chart -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          <div class="lg:col-span-8 space-y-2">
+            <div class="flex items-center justify-between text-xs g-muted">
+              <span id="pro-chart-caption">نمودار قیمت همراه با میانگین متحرک SMA20، خط VWAP و تراز فیبوناچی کلیدی</span>
+              <span class="font-bold text-blue-600">تایم‌فریم: چهارساعته (H4)</span>
+            </div>
+            <div class="relative h-72 w-full p-2.5 rounded-2xl g-surface-alt border g-border">
+              <canvas id="proTechChart"></canvas>
+            </div>
+          </div>
+
+          <!-- MACD Histogram & Technical Verdict Panel -->
+          <div class="lg:col-span-4 space-y-3">
+            <div class="text-xs font-bold g-muted flex items-center justify-between">
+              <span>هیستوگرام مومنتوم MACD</span>
+              <span id="pro-macd-status-badge" class="px-2 py-0.5 rounded-full badge-buy text-[11px]">مومنتوم صعودی</span>
+            </div>
+            <div class="relative h-44 w-full p-2.5 rounded-2xl g-surface-alt border g-border">
+              <canvas id="proMacdChart"></canvas>
+            </div>
+            <div class="p-3.5 rounded-2xl gemini-soft-banner space-y-1">
+              <div class="text-xs font-extrabold text-blue-700 dark:text-blue-400 flex items-center gap-1.5">
+                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                <span>سیگنال ترکیبی اندیکاتورها:</span>
+              </div>
+              <p id="pro-ind-summary-text" class="text-xs leading-relaxed"></p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MODULE 3: ECONOMIC CALENDAR & PRE-TRADE CONFIRMATION CHECKLIST -->
+      <div id="pro-calendar-anchor" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- Economic Calendar (7 cols) -->
+        <div class="lg:col-span-7 g-card p-5 sm:p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b g-border pb-3">
+            <div class="flex items-center gap-2">
+              <i data-lucide="calendar-clock" class="w-5 h-5 text-blue-600"></i>
+              <div>
+                <h2 class="text-sm sm:text-base font-extrabold">۳. تقویم اقتصادی رویدادهای مهم هفته (داخلی و جهانی)</h2>
+                <p class="text-[11px] g-muted">رویدادهای اثرگذار بر نوسان طلا، سکه، دلار و جفت‌ارزهای فارکس</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-1 p-1 rounded-full g-surface-alt border g-border text-xs">
+              <button type="button" id="cal-filter-all" onclick="setCalendarFilter('all')" class="px-2.5 py-1 rounded-full font-bold bg-blue-600 text-white">همه (۶)</button>
+              <button type="button" id="cal-filter-domestic" onclick="setCalendarFilter('domestic')" class="px-2.5 py-1 rounded-full font-semibold g-muted">داخلی</button>
+              <button type="button" id="cal-filter-global" onclick="setCalendarFilter('global')" class="px-2.5 py-1 rounded-full font-semibold g-muted">جهانی</button>
+            </div>
+          </div>
+
+          <div id="pro-calendar-list" class="space-y-2.5">
+            <!-- Populated dynamically via JS -->
+          </div>
+        </div>
+
+        <!-- Smart Pre-Trade Confirmation Checklist (5 cols) -->
+        <div class="lg:col-span-5 g-card p-5 sm:p-6 space-y-4 border-t-4 border-t-emerald-600">
+          <div class="flex items-center justify-between gap-2 border-b g-border pb-3">
+            <div class="flex items-center gap-2">
+              <i data-lucide="shield-check" class="w-5 h-5 text-emerald-600"></i>
+              <div>
+                <h2 class="text-sm sm:text-base font-extrabold">چک‌لیست هوشمند تأیید نهایی ورود</h2>
+                <p class="text-[11px] g-muted">پیش از خرید یا فروش، شرایط ایمنی معامله را تیک بزنید</p>
+              </div>
+            </div>
+            <button type="button" onclick="resetProChecklist()" class="text-[11px] font-bold text-blue-600 hover:underline">بازنشانی</button>
+          </div>
+
+          <!-- Score Bar -->
+          <div class="p-3.5 rounded-2xl g-surface-alt border g-border space-y-2">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-bold">امتیاز ایمنی و آمادگی ورود:</span>
+              <span id="checklist-score-badge" class="font-extrabold px-2.5 py-0.5 rounded-full badge-buy">۸۳٪ — آماده ورود پله‌ای</span>
+            </div>
+            <div class="w-full h-2.5 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
+              <div id="checklist-progress-bar" class="h-full bg-emerald-600 transition-all duration-300" style="width: 83%"></div>
+            </div>
+            <p id="checklist-verdict-msg" class="text-[11px] g-muted leading-relaxed"></p>
+          </div>
+
+          <!-- Interactive Checklist Items -->
+          <div id="pro-checklist-items" class="space-y-2">
+            <!-- Populated dynamically via JS -->
+          </div>
+        </div>
+
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- News Strategy Modal -->
+  <div id="news-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="g-card max-w-lg w-full p-6 space-y-4 shadow-2xl">
+      <div class="flex items-start justify-between gap-3 border-b g-border pb-3">
+        <div class="flex items-center gap-2">
+          <span id="modal-news-scope" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full badge-info">اخبار داخلی</span>
+          <span id="modal-news-time" class="text-xs g-muted">۵ آذر ۱۴۰۵</span>
+        </div>
+        <button type="button" onclick="closeNewsModal()" class="p-1.5 rounded-full g-surface-alt hover:bg-rose-100 hover:text-rose-600 transition-all">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <h3 id="modal-news-title" class="text-base font-extrabold leading-snug"></h3>
+      <p id="modal-news-summary" class="text-xs leading-relaxed g-muted"></p>
+      <div class="p-4 rounded-2xl gemini-soft-banner space-y-1.5">
+        <div class="text-xs font-extrabold gemini-text flex items-center gap-1.5">
+          <i data-lucide="sparkles" class="w-4 h-4 text-blue-600"></i>
+          <span>توصیه معاملاتی جمینای بر اساس این خبر:</span>
+        </div>
+        <p id="modal-news-strategy" class="text-xs leading-relaxed font-medium"></p>
+      </div>
+      <div class="flex items-center justify-between pt-2">
+        <a id="modal-news-link" href="https://www.tgju.org/" target="_blank" rel="noopener noreferrer" class="text-xs font-bold text-blue-600 hover:underline flex items-center gap-1">
+          <span>مشاهده متن کامل خبر در منبع اصلی</span>
+          <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+        </a>
+        <button type="button" id="modal-jump-asset-btn" onclick="jumpFromModalToAsset()" class="px-4 py-2 rounded-full text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white">
+          مشاهده نمودار و نقطه ورود نماد
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast-box" class="fixed bottom-5 left-5 z-50 hidden px-4 py-3 rounded-2xl bg-slate-900 text-white text-xs font-bold shadow-xl flex items-center gap-2">
+    <i data-lucide="check-circle" class="w-4 h-4 text-emerald-400"></i>
+    <span id="toast-msg">عملیات با موفقیت انجام شد</span>
+  </div>
+
+  <!-- Footer -->
+  <footer class="border-t g-border py-4 px-4 sm:px-6 text-center text-xs g-muted mt-8">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+      <span>جمینای ترید (نسخه اولیه v1.0) — طراحی سبک گوگل با داده‌های مستند بازار طلا و ارز (۵ آذر ۱۴۰۵ / ۲۶ نوامبر ۲۰۲۶)</span>
+      <div class="flex items-center gap-4">
+        <a href="https://www.tgju.org/" target="_blank" rel="noopener noreferrer" class="hover:text-blue-600 underline">شبکه اطلاع‌رسانی طلا و ارز (TGJU)</a>
+        <a href="https://www.litefinance.org/blog/analysts-opinions/gold-price-prediction-forecast/daily-and-weekly/" target="_blank" rel="noopener noreferrer" class="hover:text-blue-600 underline">LiteFinance XAU/USD</a>
+        <a href="https://www.stonex.com/en-gb/news-and-analysis/gold-forecast-gold-loses-3500-as-tariff-fears-and-inflation-revive-rate-concerns-2026-11-25/" target="_blank" rel="noopener noreferrer" class="hover:text-blue-600 underline">StoneX Research</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // ==================== GROUNDED MARKET DATASET (26 NOV 2026 / 5 AZAR 1405) ====================
+    var ASSETS = [
+      {
+        id: 'gold18',
+        name: 'طلای ۱۸ عیار (گرم ۷۵۰)',
+        symbol: 'IR_GOLD18K',
+        scope: 'domestic',
+        scopeLabel: 'بازار داخلی ایران',
+        unit: 'تومان',
+        price: 25300000,
+        priceFormatted: '۲۵٬۳۰۰٬۰۰۰ تومان',
+        changeText: '+۸.۰٪ (جهش آذر)',
+        isPositive: true,
+        rsi: 64,
+        rsiStatus: 'مومنتوم صعودی / نزدیک مقاومت',
+        bubbleText: 'حباب +۴.۵۵٪ (ارزش ذاتی: ۲۴.۲ م)',
+        verdictBadge: 'خرید در اصلاح (Pullback)',
+        verdictClass: 'badge-wait',
+        headline: 'صبر برای اصلاح به ۲۴.۴ میلیون یا شکست پرحجم ۲۶.۶ میلیون تومان',
+        rationale: 'طلای ۱۸ عیار با محرک رشد دلار از ۲۴ میلیون تا سقف ۲۶ میلیون تومان جهش کرد و در ۲۵ میلیون و ۳۰۰ هزار تومان بسته شد. از آنجا که ارزش ذاتی بدون حباب در محدوده ۲۴ میلیون و ۲۰۰ هزار تومان قرار دارد (حباب ۱.۱ میلیون تومانی)، خرید در قیمت فعلی ریسک اصلاح دارد. بهترین زمان ورود، پله اول در اصلاح به محدوده ۲۴.۳۵ تا ۲۴.۵ میلیون تومان یا پس از تثبیت بالای مقاومت ۲۶.۶ میلیون تومان است.',
+        entryPrimaryLabel: 'نقطه ورود اول (خرید کم‌ریسک در اصلاح)',
+        entryPrimaryDesc: 'نزدیک حمایت تکنیکال ۲۴.۴ میلیون و ارزش ذاتی ۲۴.۲ میلیون تومان',
+        entryPrimaryVal: '۲۴٬۴۰۰٬۰۰۰ تومان',
+        entryPrimaryNum: 24400000,
+        entrySecondaryLabel: 'نقطه ورود دوم (شکست مقاومت کلیدی)',
+        entrySecondaryDesc: 'در صورت تثبیت کندل روزانه بالای مقاومت ۲۶.۳ تا ۲۶.۶ میلیون تومان',
+        entrySecondaryVal: '۲۶٬۶۵۰٬۰۰۰ تومان',
+        entrySecondaryNum: 26650000,
+        tpDesc: 'خروج پله اول در مقاومت ۲۶.۳ میلیون و پله دوم در سقف تاریخی ۲۷ میلیون',
+        tp1Val: '۲۶٬۳۰۰٬۰۰۰ تومان',
+        tp1Num: 26300000,
+        tp2Val: 'تارگت ۲: ۲۷٬۰۰۰٬۰۰۰ تومان',
+        tp2Num: 27000000,
+        slDesc: 'تثبیت زیر کف ۲۴ میلیون تومان سناریوی صعودی کوتاه‌مدت را باطل می‌کند',
+        slVal: '۲۳٬۹۰۰٬۰۰۰ تومان',
+        slNum: 23900000,
+        supportLevels: [
+          { label: 'حمایت اول (مرز اصلاحی)', val: '۲۴٬۴۰۰٬۰۰۰ تومان' },
+          { label: 'حمایت دوم (ارزش ذاتی بدون حباب)', val: '۲۴٬۲۰۰٬۰۰۰ تومان' }
+        ],
+        resistanceLevels: [
+          { label: 'مقاومت اول (آزمون خریداران)', val: '۲۶٬۳۰۰٬۰۰۰ تا ۲۶٬۶۰۰٬۰۰۰ تومان' },
+          { label: 'مقاومت دوم (سقف تاریخی)', val: '۲۷٬۰۰۰٬۰۰۰ تومان' }
+        ],
+        chartH4: {
+          labels: ['۱ آذر', '۲ آذر', '۳ آذر (صبح)', '۳ آذر (عصر)', '۴ آذر (سقف)', '۴ آذر (پایانی)', '۵ آذر (فعلی)'],
+          prices: [23800000, 24050000, 24400000, 25100000, 26000000, 25475500, 25300000],
+          entryLine: 24400000,
+          resistanceLine: 26450000,
+          supportLine: 24200000
+        },
+        chartD1: {
+          labels: ['۲۵ آبان', '۲۷ آبان', '۲۹ آبان', '۱ آذر', '۳ آذر', '۴ آذر', '۵ آذر'],
+          prices: [24600000, 24400000, 23950000, 24000000, 24900000, 25475500, 25300000],
+          entryLine: 24400000,
+          resistanceLine: 26450000,
+          supportLine: 24200000
+        },
+        sourceName: 'شبکه اطلاع‌رسانی طلا و ارز (تحلیل طلا ۱۸ عیار)',
+        sourceUrl: 'https://www.tgju.org/news/4007228/%D8%AC%D9%87%D8%B4-%DB%B8-%D8%AF%D8%B1%D8%B5%D8%AF%DB%8C-%D8%B7%D9%84%D8%A7%DB%8C-%DB%B1%DB%B8-%D8%B9%DB%8C%D8%A7%D8%B1-%D8%AF%D9%84%D8%A7%D8%B1-%D8%AA%D8%A7-%DA%A9%D8%AC%D8%A7-%D9%85%DB%8C-%D8%AA%D9%88%D8%A7%D9%86%D8%AF-%D8%B7%D9%84%D8%A7-%D8%B1%D8%A7-%D8%A8%D8%A7%D9%84%D8%A7-%D8%A8%D8%A8%D8%B1%D8%AF',
+        relatedNewsId: 1
+      },
+      {
+        id: 'sekkeh',
+        name: 'سکه امامی (طرح جدید)',
+        symbol: 'IR_SEKKEH',
+        scope: 'domestic',
+        scopeLabel: 'بازار داخلی ایران',
+        unit: 'تومان',
+        price: 262700000,
+        priceFormatted: '۲۶۲٬۷۰۰٬۰۰۰ تومان',
+        changeText: '+۶.۸۸٪ (+۱۷ میلیون)',
+        isPositive: true,
+        rsi: 66,
+        rsiStatus: 'قدرت خریداران بالا (RSI 66)',
+        bubbleText: 'حباب ۲۵٬۰۰۰٬۰۰۰ تومان',
+        verdictBadge: 'خرید پله‌ای روی حمایت',
+        verdictClass: 'badge-buy',
+        headline: 'حمایت معتبر در ۲۶۲ میلیون تومان؛ مقاومت ۲۷۰ میلیون آخرین مانع سقف تاریخی',
+        rationale: 'سکه امامی با رشد ۱۷ میلیون تومانی (۶.۸۸٪) تا ۲۶۸ میلیون تومان پیش رفت و پس از شناسایی سود معامله‌گران در محدوده ۲۶۲ تا ۲۶۲.۷ میلیون تومان آرام گرفت. حفظ سطح ۲۶۲ میلیون تومان نشانه قدرت خریداران است و در صورت جذب عرضه در مقاومت ۲۷۰ میلیون تومان، مسیر تا سقف تاریخی ۲۷۶ میلیون تومان هموار می‌شود.',
+        entryPrimaryLabel: 'نقطه ورود اول (حمایت فعلی بازار)',
+        entryPrimaryDesc: 'ورود پله اول در کف تثبیت‌شده پس از اصلاح از ۲۶۸ میلیون',
+        entryPrimaryVal: '۲۶۱٬۵۰۰٬۰۰۰ تا ۲۶۲٬۰۰۰٬۰۰۰',
+        entryPrimaryNum: 262000000,
+        entrySecondaryLabel: 'نقطه ورود دوم (شکست مقاومت ۲۷۰ میلیون)',
+        entrySecondaryDesc: 'عبور پرقدرت و تثبیت بالای سنگر ۲۷۰ میلیون تومان',
+        entrySecondaryVal: '۲۷۰٬۵۰۰٬۰۰۰ تومان',
+        entrySecondaryNum: 270500000,
+        tpDesc: 'پله اول خروج در مقاومت ۲۷۰ میلیون و پله دوم در سقف تاریخی ۲۷۶ میلیون',
+        tp1Val: '۲۷۰٬۰۰۰٬۰۰۰ تومان',
+        tp1Num: 270000000,
+        tp2Val: 'تارگت ۲: ۲۷۶٬۰۰۰٬۰۰۰ تومان',
+        tp2Num: 276000000,
+        slDesc: 'از دست رفتن حمایت ۲۵۵ میلیون تومان ریسک تخلیه حباب ۲۵ میلیونی را بالا می‌برد',
+        slVal: '۲۵۴٬۵۰۰٬۰۰۰ تومان',
+        slNum: 254500000,
+        supportLevels: [
+          { label: 'حمایت اول (کف تثبیت روزانه)', val: '۲۶۲٬۰۰۰٬۰۰۰ تومان' },
+          { label: 'حمایت دوم (مرز کلیدی روند)', val: '۲۵۵٬۰۰۰٬۰۰۰ تومان' }
+        ],
+        resistanceLevels: [
+          { label: 'مقاومت اول (آخرین مانع جدی)', val: '۲۷۰٬۰۰۰٬۰۰۰ تومان' },
+          { label: 'مقاومت دوم (سقف تاریخی سکه)', val: '۲۷۶٬۰۰۰٬۰۰۰ تومان' }
+        ],
+        chartH4: {
+          labels: ['۱ آذر', '۲ آذر', '۳ آذر', '۴ آذر (ظهر)', '۴ آذر (سقف)', '۴ آذر (پایانی)', '۵ آذر (فعلی)'],
+          prices: [245000000, 248000000, 251000000, 261275000, 268000000, 262000000, 262700000],
+          entryLine: 262000000,
+          resistanceLine: 270000000,
+          supportLine: 255000000
+        },
+        chartD1: {
+          labels: ['۲۵ آبان', '۲۷ آبان', '۲۹ آبان', '۱ آذر', '۳ آذر', '۴ آذر', '۵ آذر'],
+          prices: [252000000, 249000000, 246000000, 245000000, 255000000, 265700000, 262700000],
+          entryLine: 262000000,
+          resistanceLine: 270000000,
+          supportLine: 255000000
+        },
+        sourceName: 'شبکه اطلاع‌رسانی طلا و ارز (تحلیل سکه امامی)',
+        sourceUrl: 'https://www.tgju.org/news/4007477/%D8%A8%D8%A7%D8%B2%DA%AF%D8%B4%D8%AA-%D8%B7%D9%88%D9%81%D8%A7%D9%86%DB%8C-%D8%B3%DA%A9%D9%87-%D8%A7%D9%85%D8%A7%D9%85%DB%8C-%D8%AF%D8%B1-%D8%A2%D8%BA%D8%A7%D8%B2-%D8%A2%D8%B0%D8%B1-%D9%85%D9%82%D8%B5%D8%AF-%D8%A8%D8%B9%D8%AF%DB%8C-%DB%B2%DB%B7%DB%B6-%D9%85%DB%8C%D9%84%DB%8C%D9%88%D9%86-%D8%AA%D9%88%D9%85%D8%A7%D9%86',
+        relatedNewsId: 2
+      },
+      {
+        id: 'usdirr',
+        name: 'دلار آزاد ایران (USD/IRR)',
+        symbol: 'USD_IRR',
+        scope: 'domestic',
+        scopeLabel: 'بازار داخلی ایران',
+        unit: 'تومان',
+        price: 286000,
+        priceFormatted: '۲۸۶٬۰۰۰ تومان',
+        changeText: '+۴.۴٪ (شکست سقف ۲۷۴ هزار)',
+        isPositive: true,
+        rsi: 68,
+        rsiStatus: 'روند صعودی قوی / حساس به عرضه',
+        bubbleText: 'نرخ توافقی: ۲۶۹٬۰۰۰ تومان',
+        verdictBadge: 'ورود در پولبک ۲۸۰ هزار',
+        verdictClass: 'badge-buy',
+        headline: 'خروج از کانال نوسانی ۲۶۵-۲۷۴ هزار تومان؛ خرید در پولبک به ۲۸۰ هزار تومان',
+        rationale: 'دلار آزاد پس از یک ماه درگیری در بازه ۲۶۵ تا ۲۷۴ هزار تومان، با شکست سقف ۲۷۴٬۵۰۰ تومان و عبور از مرز ۲۸۰ هزار تومان به ۲۸۶ هزار تومان رسیده است. با توجه به خبر ورود محموله اسکناس ارزی، خرید در بالای ۲۸۶ هزار تومان ریسک اصلاح کوتاه‌مدت دارد و بهترین نقطه ورود، پولبک به حمایت شکسته‌شده ۲۷۹ تا ۲۸۰ هزار تومان است.',
+        entryPrimaryLabel: 'نقطه ورود اول (پولبک به حمایت ۲۸۰ هزار)',
+        entryPrimaryDesc: 'تبدیل مقاومت شکسته‌شده ۲۸۰ هزار تومان به سطح حمایت اول',
+        entryPrimaryVal: '۲۸۰٬۰۰۰ تومان',
+        entryPrimaryNum: 280000,
+        entrySecondaryLabel: 'نقطه ورود دوم (حمایت کلیدی سقف آبان)',
+        entrySecondaryDesc: 'محدوده سقف تاریخی قبلی که اکنون حمایت معتبر میان‌مدت است',
+        entrySecondaryVal: '۲۷۴٬۰۰۰ تومان',
+        entrySecondaryNum: 274000,
+        tpDesc: 'خروج پله اول در مقاومت ۲۹۰ هزار و پله دوم پیش از مرز روانی ۳۰۰ هزار تومان',
+        tp1Val: '۲۹۰٬۰۰۰ تومان',
+        tp1Num: 290000,
+        tp2Val: 'تارگت ۲: ۲۹۸٬۰۰۰ تومان',
+        tp2Num: 298000,
+        slDesc: 'بازگشت به زیر ۲۷۳٬۵۰۰ تومان به معنای شکست جعلی (Fakeout) خواهد بود',
+        slVal: '۲۷۳٬۵۰۰ تومان',
+        slNum: 273500,
+        supportLevels: [
+          { label: 'حمایت اول (مرز روانی شکسته‌شده)', val: '۲۸۰٬۰۰۰ تومان' },
+          { label: 'حمایت دوم (سقف قبلی آبان)', val: '۲۷۴٬۰۰۰ تومان' }
+        ],
+        resistanceLevels: [
+          { label: 'مقاومت اول (نوسان نقدی روز)', val: '۲۹۰٬۰۰۰ تومان' },
+          { label: 'مقاومت دوم (مرز روانی کلیدی)', val: '۳۰۰٬۰۰۰ تومان' }
+        ],
+        chartH4: {
+          labels: ['۱ آذر', '۲ آذر', '۳ آذر (صبح)', '۳ آذر (عصر)', '۴ آذر', '۵ آذر (صبح)', '۵ آذر (فعلی)'],
+          prices: [271000, 273500, 280000, 284800, 286000, 288500, 286000],
+          entryLine: 280000,
+          resistanceLine: 290000,
+          supportLine: 274000
+        },
+        chartD1: {
+          labels: ['۲۰ آبان', '۲۵ آبان', '۲۸ آبان', '۱ آذر', '۳ آذر', '۴ آذر', '۵ آذر'],
+          prices: [274500, 258000, 268000, 271000, 284800, 286000, 286000],
+          entryLine: 280000,
+          resistanceLine: 290000,
+          supportLine: 274000
+        },
+        sourceName: 'شبکه اطلاع‌رسانی طلا و ارز (تحلیل تکنیکال دلار)',
+        sourceUrl: 'https://www.tgju.org/news/4001232/%D8%A2%D8%A8%D8%A7%D9%86-%D8%A8%D8%AF%D9%88%D9%86-%D8%A8%D8%A7%D8%B2%D8%AF%D9%87%DB%8C-%D9%82%D8%A7%D8%A8%D9%84-%D8%AA%D9%88%D8%AC%D9%87-%D8%AA%D9%85%D8%A7%D9%85-%D8%B4%D8%AF-%D8%AF%D9%84%D8%A7%D8%B1-%D8%AF%D8%B1-%D8%A2%D8%B0%D8%B1-%D9%85%D8%A7%D9%87-%D8%A8%D9%87-%DA%A9%D8%AF%D8%A7%D9%85-%D8%B3%D9%85%D8%AA-%D9%85%DB%8C-%D8%B1%D9%88%D8%AF',
+        relatedNewsId: 4
+      },
+      {
+        id: 'xauusd',
+        name: 'اونس جهانی طلا (XAU/USD)',
+        symbol: 'XAU_USD',
+        scope: 'global',
+        scopeLabel: 'بازار جهانی فارکس',
+        unit: 'دلار',
+        price: 3573.34,
+        priceFormatted: '$3,573.34',
+        changeText: '+۰.۳۰٪ (بازگشت از کف ۳٬۴۹۶)',
+        isPositive: true,
+        rsi: 48,
+        rsiStatus: 'خنثی رو به بالا (الگوی چکش و ستاره صبحگاهی)',
+        bubbleText: 'تراز ۵۰٪ فیبوناچی: $3,600',
+        verdictBadge: 'ورود شرطی (Breakout)',
+        verdictClass: 'badge-info',
+        headline: 'سناریوی خرید بالای ۳٬۶۴۳٫۲۴ دلار یا فروش (Short) زیر ۳٬۵۸۰٫۷۵ دلار',
+        rationale: 'بر اساس تحلیل تکنیکال LiteFinance و StoneX، اونس طلا پس از افت به کف ۱۴ ماهه (۳٬۴۹۶ دلار) در پی انتشار تورم هسته PCE آمریکا (۳.۳٪)، با بستن موقعیت‌های فروش پیش از تعطیلات شکرگزاری و تشکیل الگوی Morning Star روی ۳٬۵۱۱٫۷۹ دلار به ۳٬۵۷۳٫۳۴ دلار بازگشته است. برای معاملات کم‌ریسک خرید (Long)، منتظر شکست پرحجم ۳٬۶۴۳٫۲۴ دلار بمانید.',
+        entryPrimaryLabel: 'سناریوی پایه خرید (Long Breakout)',
+        entryPrimaryDesc: 'ورود خرید با حجم بالا پس از عبور از مقاومت ۳٬۶۴۳٫۲۴ دلار',
+        entryPrimaryVal: '$3,643.24',
+        entryPrimaryNum: 3643.24,
+        entrySecondaryLabel: 'سناریوی جایگزین فروش (Short Breakdown)',
+        entrySecondaryDesc: 'ورود فروش در صورت از دست رفتن حمایت ۳٬۵۸۰٫۷۵ دلار به سمت ۳٬۵۱۱٫۷۹',
+        entrySecondaryVal: 'زیر $3,580.75',
+        entrySecondaryNum: 3580.75,
+        tpDesc: 'اهداف خرید LiteFinance در ۳٬۷۲۹٫۸۲ و ۳٬۸۲۰٫۰۰ دلار (اهداف فروش: ۳٬۵۱۱٫۷۹ دلار)',
+        tp1Val: '$3,729.82',
+        tp1Num: 3729.82,
+        tp2Val: 'تارگت ۲: $3,820.00',
+        tp2Num: 3820.00,
+        slDesc: 'حد ضرر استاندارد برنامه معاملاتی روزانه LiteFinance',
+        slVal: '$3,612.05',
+        slNum: 3612.05,
+        supportLevels: [
+          { label: 'حمایت اول و دوم (LiteFinance H4)', val: '$3,580.75 و $3,511.79' },
+          { label: 'حمایت سوم (کف کلیدی StoneX)', val: '$3,448.56 تا $3,450.00' }
+        ],
+        resistanceLevels: [
+          { label: 'مقاومت اول (تراز ۵۰٪ فیبو و ماشه خرید)', val: '$3,600.00 و $3,643.24' },
+          { label: 'مقاومت دوم و سوم', val: '$3,729.82 و $3,820.00' }
+        ],
+        chartH4: {
+          labels: ['24 Nov', '25 Nov 08:00', '25 Nov 16:00', '25 Nov 23:00', '26 Nov 03:00', '26 Nov 07:00', '26 Nov 09:30'],
+          prices: [3615.00, 3550.00, 3522.68, 3496.00, 3525.00, 3591.00, 3573.34],
+          entryLine: 3643.24,
+          resistanceLine: 3729.82,
+          supportLine: 3511.79
+        },
+        chartD1: {
+          labels: ['18 Nov', '20 Nov', '22 Nov', '24 Nov', '25 Nov', '26 Nov (Spot)', '27 Nov (Est)'],
+          prices: [3890.00, 3780.00, 3690.00, 3615.00, 3496.00, 3573.34, 3634.28],
+          entryLine: 3643.24,
+          resistanceLine: 3729.82,
+          supportLine: 3511.79
+        },
+        sourceName: 'LiteFinance & StoneX XAU/USD Forecast',
+        sourceUrl: 'https://www.litefinance.org/blog/analysts-opinions/gold-price-prediction-forecast/daily-and-weekly/',
+        relatedNewsId: 5
+      },
+      {
+        id: 'eurusd',
+        name: 'یورو به دلار آمریکا (EUR/USD)',
+        symbol: 'EUR_USD',
+        scope: 'global',
+        scopeLabel: 'بازار جهانی فارکس',
+        unit: 'دلار',
+        price: 1.0978,
+        priceFormatted: '1.0978',
+        changeText: '+۰.۰۷٪ (دفاع از حمایت ۱.۰۹۰۰)',
+        isPositive: true,
+        rsi: 35,
+        rsiStatus: 'نزدیک اشباع فروش (RSI 35)',
+        bubbleText: 'فیبوناچی ۶۱.۸٪: 1.0900',
+        verdictBadge: 'خرید بالای ۱.۱۰۰۰',
+        verdictClass: 'badge-buy',
+        headline: 'حفظ حمایت کلیدی ۱.۰۹۰۰؛ بازپس‌گیری ۱.۱۰۰۰ ماشه صعود تا ۱.۱۱۴۵ را فعال می‌کند',
+        rationale: 'جفت‌ارز EUR/USD پس از افت سنگین هفتگی، روی تراز ۶۱.۸٪ فیبوناچی بلندمدت در ۱.۰۹۰۰ حمایت شده و تا ۱.۰۹۷۸ بازگشته است. به گفته فواد رزاق‌زاده (تحلیلگر StoneX)، عبور و تثبیت بالای مرز روانی ۱.۱۰۰۰ سیگنال قطعی تشکیل کف و حرکت به سمت ۱.۱۱۰۵ تا ۱.۱۱۴۵ خواهد بود.',
+        entryPrimaryLabel: 'نقطه ورود اول (شکست مقاومت ۱.۱۰۰۰)',
+        entryPrimaryDesc: 'ماشه صعودی (Bullish Trigger) پس از تثبیت بالای ۱.۱۰۰۰',
+        entryPrimaryVal: '1.1005',
+        entryPrimaryNum: 1.1005,
+        entrySecondaryLabel: 'نقطه ورود دوم (خرید حمایتی روی فیبو ۶۱.۸٪)',
+        entrySecondaryDesc: 'ورود کم‌ریسک در صورت تست مجدد حمایت ۱.۰۹۰۰ تا ۱.۰۹۲۰',
+        entrySecondaryVal: '1.0920',
+        entrySecondaryNum: 1.0920,
+        tpDesc: 'منطقه حمایتی شکسته شده قبلی و خط روند نزولی در ۱.۱۱۰۵ تا ۱.۱۱۴۵',
+        tp1Val: '1.1105',
+        tp1Num: 1.1105,
+        tp2Val: 'تارگت ۲: 1.1145',
+        tp2Num: 1.1145,
+        slDesc: 'شکست حمایت ۱.۰۹۰۰ ساختار بازگشتی را باطل می‌کند',
+        slVal: '1.0885',
+        slNum: 1.0885,
+        supportLevels: [
+          { label: 'حمایت اول (کف جلسه معاملاتی امروز)', val: '1.0958' },
+          { label: 'حمایت کلیدی (تراز ۶۱.۸٪ فیبوناچی)', val: '1.0900' }
+        ],
+        resistanceLevels: [
+          { label: 'مقاومت اول (مرز ماشه صعودی)', val: '1.1000' },
+          { label: 'مقاومت دوم (منطقه هدف StoneX)', val: '1.1105 تا 1.1145' }
+        ],
+        chartH4: {
+          labels: ['00:00 UTC', '02:00 UTC', '04:10 UTC', '06:00 UTC', '07:40 UTC', '09:05 UTC', '09:32 UTC'],
+          prices: [1.0970, 1.0966, 1.0958, 1.0961, 1.0976, 1.0971, 1.0978],
+          entryLine: 1.1005,
+          resistanceLine: 1.1105,
+          supportLine: 1.0900
+        },
+        chartD1: {
+          labels: ['20 Nov', '21 Nov', '22 Nov', '23 Nov', '24 Nov', '25 Nov', '26 Nov'],
+          prices: [1.1080, 1.1045, 1.0995, 1.0940, 1.0915, 1.0960, 1.0978],
+          entryLine: 1.1005,
+          resistanceLine: 1.1105,
+          supportLine: 1.0900
+        },
+        sourceName: 'StoneX EUR/USD Technical Outlook',
+        sourceUrl: 'https://www.stonex.com/en-gb/news-and-analysis/eur-usd-forecast-markets-bounce-off-lows-after-damaging-week/',
+        relatedNewsId: 8
+      },
+      {
+        id: 'dxy',
+        name: 'شاخص دلار آمریکا (DXY)',
+        symbol: 'TVC_DXY',
+        scope: 'global',
+        scopeLabel: 'بازار جهانی فارکس',
+        unit: 'واحد',
+        price: 104.00,
+        priceFormatted: '104.00',
+        changeText: 'روند صعودی ۵ هفته‌ای (سقف ۱۰۴.۵۳)',
+        isPositive: true,
+        rsi: 71,
+        rsiStatus: 'اشباع خرید قوی بدون واگرایی نزولی',
+        bubbleText: 'احتمال رشد نرخ بهره: ۹۳.۵٪',
+        verdictBadge: 'روند صعودی (Long on Dip)',
+        verdictClass: 'badge-buy',
+        headline: 'تقاضای دارایی امن و تورم PCE شاخص دلار را بالای ۱۰۴ نگه داشته است',
+        rationale: 'شاخص دلار آمریکا (DXY) برای پنجمین هفته متوالی صعودی است و پس از ثبت سقف چندساله ۱۰۴.۵۳، بالای سطح ۱۰۴.۰۰ معامله می‌شود. تهدید تعرفه‌های ۵ تا ۱۰ درصدی آمریکا و تورم هسته ۳.۳٪ از دلار حمایت می‌کند. شکست ۱۰۴.۵۳ مسیر را به سمت ۱۰۵.۰۰ و ۱۰۵.۴۲ باز می‌کند.',
+        entryPrimaryLabel: 'نقطه ورود اول (خرید در اصلاح به حمایت)',
+        entryPrimaryDesc: 'تست مجدد مقاومت شکسته‌شده قبلی در ۱۰۲.۹۵',
+        entryPrimaryVal: '102.95',
+        entryPrimaryNum: 102.95,
+        entrySecondaryLabel: 'نقطه ورود دوم (شکست سقف هفتگی)',
+        entrySecondaryDesc: 'عبور پرقدرت از سقف ۱۰۴.۵۳ و مقاومت ۱۰۴.۶۰',
+        entrySecondaryVal: '104.60',
+        entrySecondaryNum: 104.60,
+        tpDesc: 'اهداف قیمتی StoneX در مقاومت روانی ۱۰۵.۰۰ و سطح تاریخی ۱۰۵.۴۲',
+        tp1Val: '105.00',
+        tp1Num: 105.00,
+        tp2Val: 'تارگت ۲: 105.42',
+        tp2Num: 105.42,
+        slDesc: 'نزدیک شدن به زیر ۱۰۲.۴۰ مومنتوم صعودی فعلی را تضعیف می‌کند (مرز نهایی ۱۰۱.۱۰)',
+        slVal: '102.30',
+        slNum: 102.30,
+        supportLevels: [
+          { label: 'حمایت اول و دوم (سطوح شکسته‌شده قبلی)', val: '102.95 و 102.40' },
+          { label: 'مرز تغییر روند کلیدی (Line in the Sand)', val: '101.10' }
+        ],
+        resistanceLevels: [
+          { label: 'مقاومت اول (سقف هفته جاری)', val: '104.53 تا 104.60' },
+          { label: 'مقاومت دوم و سوم', val: '105.00 و 105.42' }
+        ],
+        chartH4: {
+          labels: ['23 Nov', '24 Nov AM', '24 Nov PM', '25 Nov AM', '25 Nov High', '25 Nov PM', '26 Nov'],
+          prices: [103.40, 103.85, 104.20, 104.35, 104.53, 104.12, 104.00],
+          entryLine: 102.95,
+          resistanceLine: 105.00,
+          supportLine: 102.40
+        },
+        chartD1: {
+          labels: ['14 Nov', '17 Nov', '19 Nov', '21 Nov', '23 Nov', '25 Nov', '26 Nov'],
+          prices: [101.80, 102.40, 102.95, 103.50, 104.10, 104.53, 104.00],
+          entryLine: 102.95,
+          resistanceLine: 105.00,
+          supportLine: 102.40
+        },
+        sourceName: 'StoneX US Dollar Index (DXY) Outlook',
+        sourceUrl: 'https://www.stonex.com/en-gb/news-and-analysis/us-dollar-outlook-dxy-finds-fresh-support-as-risk-aversion-deepens/',
+        relatedNewsId: 7
+      }
+    ];
+
+    // ==================== GROUNDED DOMESTIC & INTERNATIONAL NEWS ====================
+    var NEWS_ITEMS = [
+      {
+        id: 1,
+        category: 'domestic',
+        categoryLabel: 'اخبار داخلی ایران',
+        assetId: 'gold18',
+        assetTag: 'طلای ۱۸ عیار',
+        impact: 'neutral',
+        impactLabel: 'هشدار حباب +۴.۵۵٪',
+        impactBadgeClass: 'badge-wait',
+        time: 'چهارشنبه ۴ آذر ۱۴۰۵ | ۰۹:۲۰',
+        title: 'جهش ۸ درصدی طلای ۱۸ عیار؛ شکل‌گیری حباب ۱.۱ میلیون تومانی زیر مقاومت ۲۶.۶ میلیون',
+        summary: 'طلای ۱۸ عیار با محرک رشد دلار تنها در یک روز بیش از ۸ درصد رشد کرد و پس از لمس سقف ۲۶ میلیون تومان در ۲۵ میلیون و ۳۰۰ هزار تومان بسته شد. با توجه به ارزش ذاتی ۲۴ میلیون و ۲۰۰ هزار تومانی، ادامه صعود بالای ۲۶.۳ تا ۲۶.۶ میلیون تومان نیازمند همراهی اونس جهانی است.',
+        strategy: 'از خرید هیجانی در بالای ۲۵.۵ میلیون تومان خودداری کنید. پله اول خرید را در اصلاح به محدوده ۲۴.۳۵ تا ۲۴.۵ میلیون تومان (نزدیک ارزش ذاتی) یا پس از تثبیت قطعی بالای ۲۶.۶ میلیون تومان با هدف ۲۷ میلیون تومان تنظیم کنید.',
+        sourceName: 'شبکه اطلاع‌رسانی طلا و ارز (TGJU)',
+        sourceUrl: 'https://www.tgju.org/news/4007228/%D8%AC%D9%87%D8%B4-%DB%B8-%D8%AF%D8%B1%D8%B5%D8%AF%DB%8C-%D8%B7%D9%84%D8%A7%DB%8C-%DB%B1%DB%B8-%D8%B9%DB%8C%D8%A7%D8%B1-%D8%AF%D9%84%D8%A7%D8%B1-%D8%AA%D8%A7-%DA%A9%D8%AC%D8%A7-%D9%85%DB%8C-%D8%AA%D9%88%D8%A7%D9%86%D8%AF-%D8%B7%D9%84%D8%A7-%D8%B1%D8%A7-%D8%A8%D8%A7%D9%84%D8%A7-%D8%A8%D8%A8%D8%B1%D8%AF'
+      },
+      {
+        id: 2,
+        category: 'domestic',
+        categoryLabel: 'اخبار داخلی ایران',
+        assetId: 'sekkeh',
+        assetTag: 'سکه امامی',
+        impact: 'bullish',
+        impactLabel: 'مومنتوم صعودی (RSI 66)',
+        impactBadgeClass: 'badge-buy',
+        time: 'چهارشنبه ۴ آذر ۱۴۰۵ | ۱۰:۵۲',
+        title: 'بازگشت طوفانی سکه امامی با رشد ۱۷ میلیون تومانی؛ مقاومت ۲۷۰ میلیون پیش از سقف ۲۷۶ میلیون',
+        summary: 'سکه امامی با افزایش ۶.۸۸ درصدی تا ۲۶۸ میلیون تومان پیش رفت و در محدوده ۲۶۲ تا ۲۶۲.۷ میلیون تومان بسته شد. شاخص قدرت نسبی (RSI) به عدد ۶۶ رسیده و مقاومت ۲۷۰ میلیون تومانی آخرین سنگر پیش از سقف تاریخی ۲۷۶ میلیون تومان است.',
+        strategy: 'حمایت ۲۶۲ میلیون تومان موقعیت مناسبی برای ورود پله اول با حد ضرر ۲۵۴.۵ میلیون تومان است. در صورت برخورد قیمت به ۲۷۰ میلیون تومان، نیمی از سود را شناسایی کنید و در صورت تثبیت بالای ۲۷۰ میلیون، تارگت ۲۷۶ میلیون تومان را هدف بگیرید.',
+        sourceName: 'شبکه اطلاع‌رسانی طلا و ارز (TGJU)',
+        sourceUrl: 'https://www.tgju.org/news/4007477/%D8%A8%D8%A7%D8%B2%DA%AF%D8%B4%D8%AA-%D8%B7%D9%88%D9%81%D8%A7%D9%86%DB%8C-%D8%B3%DA%A9%D9%87-%D8%A7%D9%85%D8%A7%D9%85%DB%8C-%D8%AF%D8%B1-%D8%A2%D8%BA%D8%A7%D8%B2-%D8%A2%D8%B0%D8%B1-%D9%85%D9%82%D8%B5%D8%AF-%D8%A8%D8%B9%D8%AF%DB%8C-%DB%B2%DB%B7%DB%B6-%D9%85%DB%8C%D9%84%DB%8C%D9%88%D9%86-%D8%AA%D9%88%D9%85%D8%A7%D9%86'
+      },
+      {
+        id: 3,
+        category: 'domestic',
+        categoryLabel: 'اخبار داخلی ایران',
+        assetId: 'gold18',
+        assetTag: 'عرضه شمش و ارز',
+        impact: 'bearish',
+        impactLabel: 'افزایش عرضه بانک مرکزی',
+        impactBadgeClass: 'badge-sell',
+        time: 'پنجشنبه ۵ آذر ۱۴۰۵ | ۰۶:۵۰',
+        title: 'ورود محموله اسکناس دلار به کشور و برگزاری دو حراج شمش طلا در ۸ و ۱۰ آذر ۱۴۰۵',
+        summary: 'خبر ورود محموله سنگین اسکناس دلار از کشور همسایه و اعلام برگزاری دو حراج شمش طلای بانک مرکزی در روزهای یکشنبه ۸ آذر و سه‌شنبه ۱۰ آذر (با سقف خرید هفتگی ۲۵ کیلوگرم) به همراه خروج ۱.۸ همت پول از صندوق‌های طلا، ترمز هیجان خرید در سقف را کشیده است.',
+        strategy: 'پیش از برگزاری حراج شمش در ۸ و ۱۰ آذر از خرید با اهرم یا تمام سرمایه در سقف خودداری کنید. افزایش عرضه شمش و اسکناس می‌تواند فرصت اصلاح قیمت به سمت حمایت‌های ۲۴.۴ میلیون (طلا) و ۲۸۰ هزار تومان (دلار) را برای ورود کم‌ریسک فراهم کند.',
+        sourceName: 'شبکه اطلاع‌رسانی طلا و ارز - اخبار طلا و سکه',
+        sourceUrl: 'https://www.tgju.org/news/category/93964/%D8%A7%D8%AE%D8%A8%D8%A7%D8%B1-%D8%B7%D9%84%D8%A7-%D9%88-%D8%B3%DA%A9%D9%87'
+      },
+      {
+        id: 4,
+        category: 'domestic',
+        categoryLabel: 'اخبار داخلی ایران',
+        assetId: 'usdirr',
+        assetTag: 'دلار آزاد',
+        impact: 'bullish',
+        impactLabel: 'شکست مقاومت کلیدی',
+        impactBadgeClass: 'badge-buy',
+        time: 'چهارشنبه ۴ آذر ۱۴۰۵ | ۱۲:۵۰',
+        title: 'خروج دلار از کانال نوسانی ۲۶۵ تا ۲۷۴ هزار تومان و پیشروی تا ۲۸۶ هزار تومان',
+        summary: 'دلار که آبان‌ماه را در بازه رفت‌وبرگشتی ۲۵۸ تا ۲۷۴ هزار و ۵۰۰ تومان سپری کرده بود، در آغاز آذرماه با شکست مرز ۲۷۴ هزار تومان و عبور از کانال ۲۸۰ هزار تومان، به ۲۸۶ هزار تومان رسید. نرخ دلار توافقی نیز به ۲۶۹ هزار تومان و حواله به ۱۹۵ هزار تومان افزایش یافت.',
+        strategy: 'مرزهای ۲۸۰ هزار و ۲۷۴ هزار تومان اکنون از مقاومت به حمایت‌های معتبر تبدیل شده‌اند. هرگونه اصلاح به محدوده ۲۷۹ تا ۲۸۱ هزار تومان موقعیت ورود پله‌ای با حد ضرر ۲۷۳٬۵۰۰ تومان و تارگت ۲۹۰ هزار تومان محسوب می‌شود.',
+        sourceName: 'شبکه اطلاع‌رسانی طلا و ارز - تحلیل دلار',
+        sourceUrl: 'https://www.tgju.org/news/4001232/%D8%A2%D8%A8%D8%A7%D9%86-%D8%A8%D8%AF%D9%88%D9%86-%D8%A8%D8%A7%D8%B2%D8%AF%D9%87%DB%8C-%D9%82%D8%A7%D8%A8%D9%84-%D8%AA%D9%88%D8%AC%D9%87-%D8%AA%D9%85%D8%A7%D9%85-%D8%B4%D8%AF-%D8%AF%D9%84%D8%A7%D8%B1-%D8%AF%D8%B1-%D8%A2%D8%B0%D8%B1-%D9%85%D8%A7%D9%87-%D8%A8%D9%87-%DA%A9%D8%AF%D8%A7%D9%85-%D8%B3%D9%85%D8%AA-%D9%85%DB%8C-%D8%B1%D9%88%D8%AF'
+      },
+      {
+        id: 5,
+        category: 'global',
+        categoryLabel: 'اخبار خارجی و فارکس',
+        assetId: 'xauusd',
+        assetTag: 'اونس جهانی (XAU/USD)',
+        impact: 'bullish',
+        impactLabel: 'تقاضای فنی کوتاه‌مدت',
+        impactBadgeClass: 'badge-buy',
+        time: 'پنجشنبه ۵ آذر ۱۴۰۵ (26 Nov 2026) | ۱۲:۱۰',
+        title: 'بستن موقعیت‌های فروش پیش از تعطیلات شکرگزاری آمریکا، اونس طلا را به ۳٬۵۷۳ دلار بازگرداند',
+        summary: 'ایلیا اسپیواک، رئیس اقتصاد کلان جهانی در شرکت تیستی‌لایو، اعلام کرد معامله‌گران پیش از تعطیلی بازارهای آمریکا برای کاهش ریسک، موقعیت‌های فروش (Short) خود را بسته‌اند. این اقدام به همراه تشکیل الگوی چکش روی ۳٬۵۱۱٫۷۹ دلار باعث بازگشت اونس از کف ۳٬۴۹۶ دلار شده است.',
+        strategy: 'بازگشت فعلی اونس طلا عمدتاً ناشی از Short Covering و نقدینگی پایین تعطیلات آمریکا است. برای باز کردن پوزیشن خرید (Long) جدید در اونس، منتظر شکست پرحجم سطح ۳٬۶۴۳٫۲۴ دلار با حد ضرر ۳٬۶۱۲٫۰۵ دلار و تارگت ۳٬۷۲۹٫۸۲ دلار بمانید.',
+        sourceName: 'TGJU / Tastylive & LiteFinance',
+        sourceUrl: 'https://www.tgju.org/news/4009482/%D8%A8%D8%B3%D8%AA%D9%86-%D9%85%D9%88%D9%82%D8%B9%DB%8C%D8%AA-%D9%87%D8%A7%DB%8C-%D9%81%D8%B1%D9%88%D8%B4-%D9%BE%DB%8C%D8%B4-%D8%A7%D8%B2-%D8%AA%D8%B9%D8%B7%DB%8C%D9%84%D8%A7%D8%AA-%D8%A2%D9%85%D8%B1%DB%8C%DA%A9%D8%A7-%D9%85%D8%B9%D8%A7%D9%85%D9%84%D8%A7%D8%AA-%D8%B7%D9%84%D8%A7-%D8%B1%D8%A7-%D8%AA%D8%AD%D8%AA-%D8%AA%D8%A3%D8%AB%DB%8C%D8%B1-%D9%82%D8%B1%D8%A7%D8%B1-%D8%AF%D8%A7%D8%AF'
+      },
+      {
+        id: 6,
+        category: 'global',
+        categoryLabel: 'اخبار خارجی و فارکس',
+        assetId: 'xauusd',
+        assetTag: 'تورم آمریکا و طلا',
+        impact: 'bearish',
+        impactLabel: 'فشار نرخ بهره فدرال رزرو',
+        impactBadgeClass: 'badge-sell',
+        time: 'چهارشنبه ۴ آذر ۱۴۰۵ (25 Nov 2026) | ۱۵:۱۸',
+        title: 'تورم هسته PCE آمریکا به ۳.۳٪ رسید؛ احتمال ۹۳.۵ درصدی افزایش نرخ بهره فدرال رزرو در ۹ دسامبر',
+        summary: 'شاخص تورم هسته PCE آمریکا با رشد ۰.۳٪ ماهانه به ۳.۳٪ سالانه (تورم کل ۳.۸٪) رسید. طبق داده‌های CME Group، بازار اکنون با احتمال ۹۳.۵٪ انتظار دارد فدرال رزرو در نشست ۹ دسامبر ۲۰۲۶ نرخ بهره را ۲۵ واحد دیگر (به ۴.۰۰ تا ۴.۲۵ درصد) افزایش دهد که فشار فروش بر اونس طلا را زیر ۳٬۶۰۰ دلار تشدید کرده است.',
+        strategy: 'بسته شدن کندل هفتگی اونس طلا زیر تراز ۵۰٪ فیبوناچی (۳٬۶۰۰ دلار) ریسک افت مجدد به سمت حمایت ۳٬۵۱۱٫۷۹ و ۳٬۴۵۰ دلار را فعال نگه می‌دارد. در صورت شکست ۳٬۵۸۰٫۷۵ دلار به سمت پایین، سناریوی فروش (Short) تا ۳٬۵۱۱٫۷۹ دلار فعال می‌شود.',
+        sourceName: 'StoneX Market Research (Matt Weller)',
+        sourceUrl: 'https://www.stonex.com/en-gb/news-and-analysis/gold-forecast-gold-loses-3500-as-tariff-fears-and-inflation-revive-rate-concerns-2026-11-25/'
+      },
+      {
+        id: 7,
+        category: 'global',
+        categoryLabel: 'اخبار خارجی و فارکس',
+        assetId: 'dxy',
+        assetTag: 'شاخص دلار (DXY)',
+        impact: 'bullish',
+        impactLabel: 'تقویت دلار جهانی',
+        impactBadgeClass: 'badge-buy',
+        time: 'چهارشنبه ۴ آذر ۱۴۰۵ (25 Nov 2026) | ۱۲:۲۱',
+        title: 'تهدید تعرفه‌های ۵ تا ۱۰ درصدی آمریکا و موج ریسک‌گریزی، شاخص دلار (DXY) را بالای ۱۰۴ تثبیت کرد',
+        summary: 'گزارش وال‌استریت ژورنال درباره آماده‌سازی تعرفه‌های ۵ تا ۱۰ درصدی آمریکا بر کالاهای صنعتی چین و اروپا، همراه با افت سهام فناوری، سرمایه را از ارزهای کالایی (مانند AUD و NZD) به سمت دلار آمریکا روانه کرده و DXY را به سقف ۱۰۴.۵۳ رسانده است.',
+        strategy: 'روند شاخص دلار برای پنجمین هفته متوالی صعودی است. اصلاح‌های شاخص دلار به سمت حمایت ۱۰۲.۹۵ یا شکست سقف ۱۰۴.۶۰ موقعیت خرید به سمت مقاومت ۱۰۵.۰۰ فراهم می‌کند.',
+        sourceName: 'StoneX Forex Analysis (Fawad Razaqzada)',
+        sourceUrl: 'https://www.stonex.com/en-gb/news-and-analysis/us-dollar-outlook-dxy-finds-fresh-support-as-risk-aversion-deepens/'
+      },
+      {
+        id: 8,
+        category: 'global',
+        categoryLabel: 'اخبار خارجی و فارکس',
+        assetId: 'eurusd',
+        assetTag: 'یورو/دلار و بانک‌های مرکزی',
+        impact: 'bullish',
+        impactLabel: 'حمایت کلیدی ۱.۰۹۰۰',
+        impactBadgeClass: 'badge-buy',
+        time: 'پنجشنبه ۵ آذر ۱۴۰۵ (26 Nov 2026) | ۰۹:۳۰',
+        title: 'بازگشت EUR/USD از حمایت ۶۱.۸٪ فیبوناچی (۱.۰۹۰۰) و خرید ۲۳ تنی طلا توسط بانک مرکزی چین',
+        summary: 'جفت‌ارز EUR/USD پس از دفاع موفق از حمایت کلیدی ۱.۰۹۰۰ تا ۱.۰۹۷۸ بالا آمده و در آستانه آزمون مرز ۱.۱۰۰۰ قرار دارد. هم‌زمان گزارش Sucden Financial نشان می‌دهد بانک خلق چین برای بیست‌وسومین ماه پیاپی ذخایر طلای خود را (۲۳ تن دیگر) افزایش داده که کف بلندمدت طلا را حمایت می‌کند.',
+        strategy: 'در جفت‌ارز EUR/USD، عبور و تثبیت بالای ۱.۱۰۰۰ سیگنال خرید به سمت ۱.۱۱۰۵ و ۱.۱۱۴۵ را صادر می‌کند (حد ضرر: ۱.۰۸۸۵).',
+        sourceName: 'StoneX EUR/USD & LiteFinance Macro',
+        sourceUrl: 'https://www.stonex.com/en-gb/news-and-analysis/eur-usd-forecast-markets-bounce-off-lows-after-damaging-week/'
+      }
+    ];
+
+    // ==================== APPLICATION STATE ====================
+    var appState = {
+      activeTab: 'analysis',
+      marketScope: 'all',
+      selectedAssetId: 'gold18',
+      chartTimeframe: 'h4',
+      newsCategory: 'all',
+      newsImpact: 'all',
+      newsSearch: '',
+      modalAssetId: 'gold18',
+      darkMode: false,
+      journalEntries: [
+        {
+          id: 101,
+          asset: 'طلای ۱۸ عیار',
+          type: 'خرید در اصلاح (Pullback)',
+          entry: '24,400,000',
+          tp: '26,300,000',
+          sl: '23,900,000',
+          note: 'ورود پله اول در صورت اصلاح قیمت به سمت ارزش ذاتی پیش از حراج شمش ۸ آذر',
+          status: 'در انتظار ورود'
+        },
+        {
+          id: 102,
+          asset: 'سکه امامی',
+          type: 'خرید در اصلاح (Pullback)',
+          entry: '262,000,000',
+          tp: '270,000,000',
+          sl: '254,500,000',
+          note: 'حمایت کف تثبیت‌شده ۲۶۲ میلیون تومان با هدف مقاومت ۲۷۰ میلیون',
+          status: 'پوزیشن فعال'
+        },
+        {
+          id: 103,
+          asset: 'اونس جهانی طلا (XAU/USD)',
+          type: 'خرید در شکست مقاومت (Breakout)',
+          entry: '3,643.24',
+          tp: '3,729.82',
+          sl: '3,612.05',
+          note: 'سناریوی پایه LiteFinance: باز کردن پوزیشن Long فقط در صورت شکست پرحجم ۳٬۶۴۳ دلار',
+          status: 'در انتظار ورود'
+        }
+      ]
+    };
+
+    var priceChartInstance = null;
+
+    // ==================== STORAGE HELPERS ====================
+    function loadSavedState() {
+      try {
+        var savedJournal = localStorage.getItem('gemini_gold_fx_journal_v1');
+        if (savedJournal) {
+          var parsed = JSON.parse(savedJournal);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            appState.journalEntries = parsed;
+          }
+        }
+        var savedTheme = localStorage.getItem('gemini_gold_fx_theme_v1');
+        if (savedTheme === 'dark') {
+          appState.darkMode = true;
+          document.body.classList.add('dark-mode');
+        }
+      } catch (e) {
+        // Ignore storage restrictions in sandboxed environments
+      }
+    }
+
+    function saveJournalState() {
+      try {
+        localStorage.setItem('gemini_gold_fx_journal_v1', JSON.stringify(appState.journalEntries));
+      } catch (e) {
+        // Ignore storage restrictions
+      }
+    }
+
+    // ==================== FORMATTING HELPERS ====================
+    function toPersianDigits(str) {
+      var persian = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
+      return String(str).replace(/[0-9]/g, function(w) {
+        return persian[+w];
+      });
+    }
+
+    function formatNumber(num, decimals) {
+      var d = typeof decimals === 'number' ? decimals : 0;
+      var parts = Number(num).toFixed(d).split('.');
+      parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, '٬');
+      return toPersianDigits(parts.join('.'));
+    }
+
+    function showToast(message) {
+      var box = document.getElementById('toast-box');
+      var msg = document.getElementById('toast-msg');
+      if (!box || !msg) return;
+      msg.textContent = message;
+      box.classList.remove('hidden');
+      setTimeout(function() {
+        box.classList.add('hidden');
+      }, 3200);
+    }
+
+    // ==================== THEME & TAB NAVIGATION ====================
+    function toggleTheme() {
+      appState.darkMode = !appState.darkMode;
+      document.body.classList.toggle('dark-mode', appState.darkMode);
+      try {
+        localStorage.setItem('gemini_gold_fx_theme_v1', appState.darkMode ? 'dark' : 'light');
+      } catch (e) {}
+      var icon = document.getElementById('theme-icon');
+      if (icon) {
+        icon.setAttribute('data-lucide', appState.darkMode ? 'sun' : 'moon');
+      }
+      renderPriceChart();
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    function switchTab(tabName) {
+      appState.activeTab = tabName;
+      var tabs = ['analysis', 'news', 'calculator', 'journal', 'pro'];
+      for (var i = 0; i < tabs.length; i++) {
+        var t = tabs[i];
+        var view = document.getElementById('view-' + t);
+        var btn = document.getElementById('nav-' + t);
+        if (view) {
+          if (t === tabName) {
+            view.classList.remove('hidden');
+          } else {
+            view.classList.add('hidden');
+          }
+        }
+        if (btn) {
+          if (t === tabName) {
+            btn.classList.add('active');
+            btn.classList.remove('g-muted');
+          } else {
+            btn.classList.remove('active');
+            btn.classList.add('g-muted');
+          }
+        }
+      }
+      if (tabName === 'analysis') {
+        renderPriceChart();
+      } else if (tabName === 'pro') {
+        updateProIndicatorChart();
+      }
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    // ==================== TOP TICKER STRIP ====================
+    function renderTickerStrip() {
+      var container = document.getElementById('ticker-strip');
+      if (!container) return;
+      var html = '';
+      for (var i = 0; i < ASSETS.length; i++) {
+        var a = ASSETS[i];
+        var isSelected = a.id === appState.selectedAssetId;
+        var activeBorder = isSelected ? 'border-blue-500 bg-blue-50/80 dark:bg-blue-950/40' : 'g-border bg-white/70 dark:bg-slate-800/70';
+        html += '<button type="button" onclick="selectAsset(\'' + a.id + '\')" class="px-3 py-1 rounded-full border ' + activeBorder + ' flex items-center gap-2 hover:border-blue-400 transition-all">' +
+          '<span class="font-bold">' + a.name + ':</span>' +
+          '<span class="font-extrabold text-blue-600">' + a.priceFormatted + '</span>' +
+          '<span class="text-[11px] font-bold text-emerald-600">' + a.changeText + '</span>' +
+        '</button>';
+      }
+      container.innerHTML = html;
+    }
+
+    // ==================== TAB 1: ASSET CARDS & DEEP ANALYSIS ====================
+    function setMarketScope(scope) {
+      appState.marketScope = scope;
+      var scopes = ['all', 'domestic', 'global'];
+      for (var i = 0; i < scopes.length; i++) {
+        var s = scopes[i];
+        var btn = document.getElementById('scope-' + s);
+        if (btn) {
+          if (s === scope) {
+            btn.className = 'px-3 py-1 rounded-full font-bold bg-blue-600 text-white transition-all';
+          } else {
+            btn.className = 'px-3 py-1 rounded-full font-semibold g-muted hover:text-blue-600 transition-all';
+          }
+        }
+      }
+      renderAssetCards();
+    }
+
+    function selectAsset(assetId) {
+      appState.selectedAssetId = assetId;
+      if (appState.activeTab !== 'analysis') {
+        switchTab('analysis');
+      }
+      renderTickerStrip();
+      renderAssetCards();
+      renderSelectedAssetDetail();
+    }
+
+    function getAssetById(assetId) {
+      for (var i = 0; i < ASSETS.length; i++) {
+        if (ASSETS[i].id === assetId) return ASSETS[i];
+      }
+      return ASSETS[0];
+    }
+
+    function renderAssetCards() {
+      var grid = document.getElementById('asset-cards-grid');
+      if (!grid) return;
+      var html = '';
+      for (var i = 0; i < ASSETS.length; i++) {
+        var a = ASSETS[i];
+        if (appState.marketScope !== 'all' && a.scope !== appState.marketScope) continue;
+        var isSelected = a.id === appState.selectedAssetId;
+        var activeClass = isSelected ? 'asset-card-active' : '';
+        html += '<div onclick="selectAsset(\'' + a.id + '\')" class="g-card g-card-hover p-4 cursor-pointer space-y-3 ' + activeClass + '">' +
+          '<div class="flex items-start justify-between gap-2">' +
+            '<div>' +
+              '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full ' + (a.scope === 'domestic' ? 'badge-info' : 'bg-purple-100 text-purple-700') + '">' + a.scopeLabel + '</span>' +
+              '<h3 class="text-sm sm:text-base font-extrabold mt-1">' + a.name + '</h3>' +
+            '</div>' +
+            '<span class="text-[11px] font-extrabold px-2.5 py-1 rounded-full ' + a.verdictClass + '">' + a.verdictBadge + '</span>' +
+          '</div>' +
+          '<div class="flex items-baseline justify-between pt-1">' +
+            '<span class="text-base sm:text-lg font-extrabold text-blue-600">' + a.priceFormatted + '</span>' +
+            '<span class="text-xs font-bold text-emerald-600">' + a.changeText + '</span>' +
+          '</div>' +
+          '<div class="pt-2 border-t g-border flex items-center justify-between text-[11px] g-muted">' +
+            '<span>ورود پیشنهادی: <strong class="text-slate-700 dark:text-slate-200">' + a.entryPrimaryVal + '</strong></span>' +
+            '<span>RSI: <strong>' + toPersianDigits(a.rsi) + '</strong></span>' +
+          '</div>' +
+        '</div>';
+      }
+      grid.innerHTML = html;
+    }
+
+    function setChartTimeframe(tf) {
+      appState.chartTimeframe = tf;
+      var btnH4 = document.getElementById('tf-h4');
+      var btnD1 = document.getElementById('tf-d1');
+      if (btnH4 && btnD1) {
+        if (tf === 'h4') {
+          btnH4.className = 'px-3 py-1 rounded-full font-bold bg-blue-600 text-white transition-all';
+          btnD1.className = 'px-3 py-1 rounded-full font-semibold g-muted hover:text-blue-600 transition-all';
+        } else {
+          btnD1.className = 'px-3 py-1 rounded-full font-bold bg-blue-600 text-white transition-all';
+          btnH4.className = 'px-3 py-1 rounded-full font-semibold g-muted hover:text-blue-600 transition-all';
+        }
+      }
+      renderPriceChart();
+    }
+
+    function renderSelectedAssetDetail() {
+      var a = getAssetById(appState.selectedAssetId);
+      if (!a) return;
+
+      document.getElementById('detail-scope-badge').textContent = a.scopeLabel;
+      document.getElementById('detail-asset-name').textContent = a.name;
+      document.getElementById('detail-asset-symbol').textContent = a.symbol;
+      document.getElementById('detail-current-price').textContent = a.priceFormatted;
+      document.getElementById('detail-change-text').textContent = a.changeText;
+      document.getElementById('detail-rsi-val').textContent = toPersianDigits(a.rsi);
+      document.getElementById('detail-rsi-label').textContent = a.rsi > 65 ? 'نزدیک اشباع خرید' : (a.rsi < 40 ? 'نزدیک اشباع فروش' : 'متعادل');
+      document.getElementById('detail-bubble-val').textContent = a.bubbleText;
+
+      // Support & Resistance Ladder
+      var srHtml = '<div class="p-3 rounded-2xl border border-rose-200 dark:border-rose-900/50 bg-rose-50/40 dark:bg-rose-950/20 space-y-1.5">' +
+        '<div class="text-xs font-extrabold text-rose-700 dark:text-rose-400">سطوح مقاومت پیش رو (عرضه)</div>';
+      for (var r = 0; r < a.resistanceLevels.length; r++) {
+        srHtml += '<div class="flex items-center justify-between text-xs">' +
+          '<span class="g-muted">' + a.resistanceLevels[r].label + ':</span>' +
+          '<span class="font-bold">' + a.resistanceLevels[r].val + '</span>' +
+        '</div>';
+      }
+      srHtml += '</div>';
+
+      srHtml += '<div class="p-3 rounded-2xl border border-emerald-200 dark:border-emerald-900/50 bg-emerald-50/40 dark:bg-emerald-950/20 space-y-1.5">' +
+        '<div class="text-xs font-extrabold text-emerald-700 dark:text-emerald-400">سطوح حمایت کلیدی (تقاضا)</div>';
+      for (var s = 0; s < a.supportLevels.length; s++) {
+        srHtml += '<div class="flex items-center justify-between text-xs">' +
+          '<span class="g-muted">' + a.supportLevels[s].label + ':</span>' +
+          '<span class="font-bold">' + a.supportLevels[s].val + '</span>' +
+        '</div>';
+      }
+      srHtml += '</div>';
+      document.getElementById('sr-ladder-container').innerHTML = srHtml;
+
+      // Signal Panel
+      var vBadge = document.getElementById('signal-verdict-badge');
+      vBadge.textContent = a.verdictBadge;
+      vBadge.className = 'text-xs font-extrabold px-3 py-1 rounded-full ' + a.verdictClass;
+
+      document.getElementById('signal-headline').textContent = a.headline;
+      document.getElementById('signal-rationale').textContent = a.rationale;
+      document.getElementById('entry-primary-label').textContent = a.entryPrimaryLabel;
+      document.getElementById('entry-primary-desc').textContent = a.entryPrimaryDesc;
+      document.getElementById('entry-primary-value').textContent = a.entryPrimaryVal;
+
+      document.getElementById('entry-secondary-label').textContent = a.entrySecondaryLabel;
+      document.getElementById('entry-secondary-desc').textContent = a.entrySecondaryDesc;
+      document.getElementById('entry-secondary-value').textContent = a.entrySecondaryVal;
+
+      document.getElementById('tp-desc').textContent = a.tpDesc;
+      document.getElementById('tp1-value').textContent = a.tp1Val;
+      document.getElementById('tp2-value').textContent = a.tp2Val;
+
+      document.getElementById('sl-desc').textContent = a.slDesc;
+      document.getElementById('sl-value').textContent = a.slVal;
+
+      var srcLink = document.getElementById('detail-source-link');
+      srcLink.href = a.sourceUrl;
+      document.getElementById('detail-source-name').textContent = 'منبع: ' + a.sourceName;
+
+      // Related News Box
+      var relNews = null;
+      for (var n = 0; n < NEWS_ITEMS.length; n++) {
+        if (NEWS_ITEMS[n].id === a.relatedNewsId) {
+          relNews = NEWS_ITEMS[n];
+          break;
+        }
+      }
+      if (relNews) {
+        var relBox = document.getElementById('asset-related-news-box');
+        relBox.innerHTML = '<div class="flex items-center justify-between gap-2">' +
+            '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full ' + relNews.impactBadgeClass + '">' + relNews.impactLabel + '</span>' +
+            '<span class="text-[11px] g-muted">' + relNews.time + '</span>' +
+          '</div>' +
+          '<h4 class="text-xs font-extrabold leading-snug">' + relNews.title + '</h4>' +
+          '<p class="text-[11px] g-muted line-clamp-2">' + relNews.summary + '</p>' +
+          '<div class="pt-1 flex items-center justify-between">' +
+            '<button type="button" onclick="openNewsModal(' + relNews.id + ')" class="text-[11px] font-bold text-blue-600 hover:underline">مشاهده استراتژی خبر ←</button>' +
+            '<a href="' + relNews.sourceUrl + '" target="_blank" rel="noopener noreferrer" class="text-[11px] g-muted hover:text-blue-600 underline">' + relNews.sourceName + '</a>' +
+          '</div>';
+      }
+
+      renderPriceChart();
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    function renderPriceChart() {
+      var canvas = document.getElementById('assetPriceChart');
+      if (!canvas || typeof Chart === 'undefined') return;
+      var a = getAssetById(appState.selectedAssetId);
+      var series = appState.chartTimeframe === 'h4' ? a.chartH4 : a.chartD1;
+      var len = series.labels.length;
+
+      var entryArr = [];
+      var resArr = [];
+      var supArr = [];
+      for (var i = 0; i < len; i++) {
+        entryArr.push(series.entryLine);
+        resArr.push(series.resistanceLine);
+        supArr.push(series.supportLine);
+      }
+
+      if (priceChartInstance) {
+        priceChartInstance.destroy();
+      }
+
+      var textColor = appState.darkMode ? '#CBD5E1' : '#475569';
+      var gridColor = appState.darkMode ? 'rgba(148, 163, 184, 0.12)' : 'rgba(148, 163, 184, 0.2)';
+
+      priceChartInstance = new Chart(canvas, {
+        type: 'line',
+        data: {
+          labels: series.labels,
+          datasets: [
+            {
+              label: 'قیمت بازار',
+              data: series.prices,
+              borderColor: '#1A73E8',
+              backgroundColor: 'rgba(26, 115, 232, 0.12)',
+              borderWidth: 3,
+              fill: true,
+              tension: 0.32,
+              pointRadius: 4,
+              pointBackgroundColor: '#1A73E8'
+            },
+            {
+              label: 'نقطه ورود پیشنهادی',
+              data: entryArr,
+              borderColor: '#137333',
+              borderWidth: 2,
+              borderDash: [6, 4],
+              pointRadius: 0,
+              fill: false
+            },
+            {
+              label: 'مقاومت کلیدی',
+              data: resArr,
+              borderColor: '#C5221F',
+              borderWidth: 1.8,
+              borderDash: [4, 4],
+              pointRadius: 0,
+              fill: false
+            },
+            {
+              label: 'حمایت کلیدی',
+              data: supArr,
+              borderColor: '#D97706',
+              borderWidth: 1.8,
+              borderDash: [4, 4],
+              pointRadius: 0,
+              fill: false
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: {
+            mode: 'index',
+            intersect: false
+          },
+          plugins: {
+            legend: {
+              display: false
+            },
+            tooltip: {
+              rtl: true,
+              titleFont: { family: 'Vazirmatn', size: 12 },
+              bodyFont: { family: 'Vazirmatn', size: 12 }
+            }
+          },
+          scales: {
+            x: {
+              ticks: { color: textColor, font: { family: 'Vazirmatn', size: 11 } },
+              grid: { color: gridColor }
+            },
+            y: {
+              ticks: { color: textColor, font: { family: 'Vazirmatn', size: 11 } },
+              grid: { color: gridColor }
+            }
+          }
+        }
+      });
+    }
+
+    // ==================== TAB 2: NEWS HUB FUNCTIONS ====================
+    function setNewsCategory(cat) {
+      appState.newsCategory = cat;
+      var cats = ['all', 'domestic', 'global'];
+      for (var i = 0; i < cats.length; i++) {
+        var c = cats[i];
+        var btn = document.getElementById('news-cat-' + c);
+        if (btn) {
+          if (c === cat) {
+            btn.className = 'px-3.5 py-1.5 rounded-full text-xs font-bold bg-blue-600 text-white transition-all';
+          } else {
+            btn.className = 'px-3.5 py-1.5 rounded-full text-xs font-semibold g-surface-alt g-muted hover:text-blue-600 transition-all';
+          }
+        }
+      }
+      renderNewsCards();
+    }
+
+    function setNewsImpact(impact) {
+      appState.newsImpact = impact;
+      renderNewsCards();
+    }
+
+    function setNewsSearch(query) {
+      appState.newsSearch = (query || '').trim();
+      renderNewsCards();
+    }
+
+    function renderNewsCards() {
+      var container = document.getElementById('news-cards-container');
+      if (!container) return;
+      var html = '';
+      var count = 0;
+
+      for (var i = 0; i < NEWS_ITEMS.length; i++) {
+        var item = NEWS_ITEMS[i];
+        if (appState.newsCategory !== 'all' && item.category !== appState.newsCategory) continue;
+        if (appState.newsImpact !== 'all' && item.impact !== appState.newsImpact) continue;
+        if (appState.newsSearch) {
+          var q = appState.newsSearch.toLowerCase();
+          var hay = (item.title + ' ' + item.summary + ' ' + item.assetTag + ' ' + item.strategy).toLowerCase();
+          if (hay.indexOf(q) === -1) continue;
+        }
+        count++;
+        var scopeBadge = item.category === 'domestic'
+          ? '<span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full badge-info">اخبار داخلی ایران</span>'
+          : '<span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-purple-100 text-purple-700">اخبار خارجی و جهانی</span>';
+
+        html += '<article class="g-card p-5 flex flex-col justify-between space-y-4">' +
+          '<div class="space-y-2.5">' +
+            '<div class="flex flex-wrap items-center justify-between gap-2">' +
+              '<div class="flex items-center gap-1.5">' +
+                scopeBadge +
+                '<span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full g-surface-alt">' + item.assetTag + '</span>' +
+              '</div>' +
+              '<span class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full ' + item.impactBadgeClass + '">' + item.impactLabel + '</span>' +
+            '</div>' +
+            '<h3 class="text-sm sm:text-base font-extrabold leading-snug">' + item.title + '</h3>' +
+            '<p class="text-xs g-muted leading-relaxed">' + item.summary + '</p>' +
+            '<div class="p-3 rounded-2xl g-surface-alt border g-border space-y-1">' +
+              '<div class="text-[11px] font-extrabold text-blue-600 flex items-center gap-1">' +
+                '<i data-lucide="sparkles" class="w-3.5 h-3.5"></i>' +
+                '<span>پیشنهاد ترید بر اساس این خبر:</span>' +
+              '</div>' +
+              '<p class="text-xs leading-relaxed">' + item.strategy + '</p>' +
+            '</div>' +
+          '</div>' +
+          '<div class="pt-3 border-t g-border flex flex-wrap items-center justify-between gap-2 text-xs">' +
+            '<span class="text-[11px] g-muted">' + item.time + '</span>' +
+            '<div class="flex items-center gap-3">' +
+              '<button type="button" onclick="openNewsModal(' + item.id + ')" class="font-bold text-blue-600 hover:underline">جزئیات و نمودار</button>' +
+              '<a href="' + item.sourceUrl + '" target="_blank" rel="noopener noreferrer" class="font-bold g-muted hover:text-blue-600 flex items-center gap-1 underline">' +
+                '<span>' + item.sourceName + '</span>' +
+                '<i data-lucide="external-link" class="w-3 h-3"></i>' +
+              '</a>' +
+            '</div>' +
+          '</div>' +
+        '</article>';
+      }
+
+      if (count === 0) {
+        html = '<div class="col-span-2 g-card p-8 text-center space-y-2">' +
+          '<p class="text-sm font-bold">خبری با این فیلتر یافت نشد.</p>' +
+          '<button type="button" onclick="resetNewsFilters()" class="px-4 py-1.5 rounded-full text-xs font-bold bg-blue-600 text-white">نمایش همه اخبار</button>' +
+        '</div>';
+      }
+
+      container.innerHTML = html;
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    function resetNewsFilters() {
+      appState.newsCategory = 'all';
+      appState.newsImpact = 'all';
+      appState.newsSearch = '';
+      var inp = document.getElementById('news-search-input');
+      if (inp) inp.value = '';
+      var sel = document.getElementById('news-impact-select');
+      if (sel) sel.value = 'all';
+      setNewsCategory('all');
+    }
+
+    function openNewsModal(newsId) {
+      var item = null;
+      for (var i = 0; i < NEWS_ITEMS.length; i++) {
+        if (NEWS_ITEMS[i].id === newsId) {
+          item = NEWS_ITEMS[i];
+          break;
+        }
+      }
+      if (!item) return;
+      appState.modalAssetId = item.assetId;
+      document.getElementById('modal-news-scope').textContent = item.categoryLabel;
+      document.getElementById('modal-news-time').textContent = item.time;
+      document.getElementById('modal-news-title').textContent = item.title;
+      document.getElementById('modal-news-summary').textContent = item.summary;
+      document.getElementById('modal-news-strategy').textContent = item.strategy;
+      document.getElementById('modal-news-link').href = item.sourceUrl;
+      document.getElementById('news-modal').classList.remove('hidden');
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    function closeNewsModal() {
+      document.getElementById('news-modal').classList.add('hidden');
+    }
+
+    function jumpFromModalToAsset() {
+      closeNewsModal();
+      selectAsset(appState.modalAssetId);
+    }
+
+    // ==================== TAB 3: POSITION & BUBBLE CALCULATORS ====================
+    function openAssetInCalculator(assetId) {
+      appState.selectedAssetId = assetId;
+      var sel = document.getElementById('calc-asset-select');
+      if (sel) sel.value = assetId;
+      loadAiPresetIntoCalculator();
+      switchTab('calculator');
+    }
+
+    function onCalcAssetChange(assetId) {
+      appState.selectedAssetId = assetId;
+      loadAiPresetIntoCalculator();
+    }
+
+    function loadAiPresetIntoCalculator() {
+      var sel = document.getElementById('calc-asset-select');
+      var assetId = sel ? sel.value : appState.selectedAssetId;
+      var a = getAssetById(assetId);
+      if (!a) return;
+
+      document.getElementById('calc-unit-label').textContent = a.unit;
+      document.getElementById('calc-direction-select').value = 'long';
+      document.getElementById('calc-capital-input').value = a.scope === 'domestic' ? 100000000 : 10000;
+      document.getElementById('calc-entry-input').value = a.entryPrimaryNum;
+      document.getElementById('calc-tp-input').value = a.tp1Num;
+      document.getElementById('calc-sl-input').value = a.slNum;
+      runPositionCalculator();
+      showToast('اعداد پیشنهادی جمینای برای ' + a.name + ' بارگذاری شد');
+    }
+
+    function runPositionCalculator() {
+      var assetId = document.getElementById('calc-asset-select').value;
+      var a = getAssetById(assetId);
+      var dir = document.getElementById('calc-direction-select').value;
+      var capital = parseFloat(document.getElementById('calc-capital-input').value) || 0;
+      var entry = parseFloat(document.getElementById('calc-entry-input').value) || 0;
+      var tp = parseFloat(document.getElementById('calc-tp-input').value) || 0;
+      var sl = parseFloat(document.getElementById('calc-sl-input').value) || 0;
+
+      document.getElementById('calc-unit-label').textContent = a.unit;
+
+      if (entry <= 0 || capital <= 0) {
+        document.getElementById('calc-rr-output').textContent = '—';
+        document.getElementById('calc-profit-output').textContent = '۰';
+        document.getElementById('calc-loss-output').textContent = '۰';
+        document.getElementById('calc-units-output').textContent = '۰';
+        return;
+      }
+
+      var units = capital / entry;
+      var rewardPerUnit = dir === 'long' ? (tp - entry) : (entry - tp);
+      var riskPerUnit = dir === 'long' ? (entry - sl) : (sl - entry);
+
+      var totalProfit = rewardPerUnit * units;
+      var totalLoss = riskPerUnit * units;
+      var profitPct = (rewardPerUnit / entry) * 100;
+      var lossPct = (riskPerUnit / entry) * 100;
+      var rr = riskPerUnit > 0 ? (rewardPerUnit / riskPerUnit) : 0;
+
+      var decimals = a.scope === 'domestic' ? 0 : 2;
+      document.getElementById('calc-rr-output').textContent = rr > 0 ? ('۱ : ' + toPersianDigits(rr.toFixed(2))) : 'نامعتبر';
+      document.getElementById('calc-profit-output').textContent = (totalProfit >= 0 ? '+' : '') + formatNumber(totalProfit, decimals) + ' ' + a.unit;
+      document.getElementById('calc-profit-pct').textContent = (profitPct >= 0 ? '+' : '') + toPersianDigits(profitPct.toFixed(2)) + '٪';
+      document.getElementById('calc-loss-output').textContent = '-' + formatNumber(Math.abs(totalLoss), decimals) + ' ' + a.unit;
+      document.getElementById('calc-loss-pct').textContent = '-' + toPersianDigits(Math.abs(lossPct).toFixed(2)) + '٪';
+      document.getElementById('calc-units-output').textContent = toPersianDigits(units.toFixed(2)) + ' واحد';
+
+      var vTitle = document.getElementById('calc-verdict-title');
+      var vDesc = document.getElementById('calc-verdict-desc');
+      if (rewardPerUnit <= 0 || riskPerUnit <= 0) {
+        vTitle.textContent = 'تنظیمات حد سود و حد ضرر نیاز به اصلاح دارد';
+        vTitle.className = 'font-extrabold text-amber-600';
+        vDesc.textContent = dir === 'long'
+          ? 'در معامله خرید (Long)، حد سود باید بالاتر از قیمت ورود و حد ضرر باید پایین‌تر از قیمت ورود باشد.'
+          : 'در معامله فروش (Short)، حد سود باید پایین‌تر از قیمت ورود و حد ضرر باید بالاتر از قیمت ورود باشد.';
+      } else if (rr >= 1.5) {
+        vTitle.textContent = 'ستاپ معاملاتی استاندارد و کم‌ریسک (R/R = ' + toPersianDigits(rr.toFixed(2)) + ')';
+        vTitle.className = 'font-extrabold text-emerald-700 dark:text-emerald-400';
+        vDesc.textContent = 'پاداش احتمالی این معامله ' + toPersianDigits(rr.toFixed(1)) + ' برابر ریسک آن است و ورود پله‌ای در این سطح از نظر مدیریت سرمایه تأیید می‌شود.';
+      } else {
+        vTitle.textContent = 'هشدار ریسک بالا: نسبت ریسک به ریوارد کمتر از ۱.۵ است';
+        vTitle.className = 'font-extrabold text-rose-600';
+        vDesc.textContent = 'در این قیمت ورود، فاصله شما تا حد ضرر نسبت به تارگت سود زیاد است. پیشنهاد می‌شود منتظر اصلاح قیمت به سطح حمایتی پایین‌تر بمانید.';
+      }
+    }
+
+    function runBubbleCalculator() {
+      var usd = parseFloat(document.getElementById('bubble-usd-input').value) || 286000;
+      var ons = parseFloat(document.getElementById('bubble-ons-input').value) || 3573.34;
+      var goldMarket = parseFloat(document.getElementById('bubble-gold-market').value) || 25300000;
+      var sekkehMarket = parseFloat(document.getElementById('bubble-sekkeh-market').value) || 262700000;
+
+      document.getElementById('bubble-usd-display').textContent = formatNumber(usd, 0) + ' تومان';
+      document.getElementById('bubble-ons-display').textContent = '$' + ons.toFixed(2);
+
+      // Pure gold gram = (Ons * USD) / 31.1034768
+      var pureGram = (ons * usd) / 31.1034768;
+      var intrinsicGold18 = pureGram * 0.75;
+      // Sekkeh Emami weight 8.133g, 900 purity + ~500,000 minting premium
+      var intrinsicSekkeh = (pureGram * 0.900 * 8.133) + 500000;
+
+      var goldBubble = goldMarket - intrinsicGold18;
+      var goldBubblePct = (goldBubble / intrinsicGold18) * 100;
+
+      var sekkehBubble = sekkehMarket - intrinsicSekkeh;
+      var sekkehBubblePct = (sekkehBubble / intrinsicSekkeh) * 100;
+
+      document.getElementById('intrinsic-gold-val').textContent = formatNumber(intrinsicGold18, 0) + ' تومان';
+      document.getElementById('bubble-gold-pct').textContent = (goldBubblePct >= 0 ? '+' : '') + toPersianDigits(goldBubblePct.toFixed(2)) + '٪ (' + formatNumber(goldBubble, 0) + ' تومان)';
+
+      document.getElementById('intrinsic-sekkeh-val').textContent = formatNumber(intrinsicSekkeh, 0) + ' تومان';
+      document.getElementById('bubble-sekkeh-pct').textContent = (sekkehBubblePct >= 0 ? '+' : '') + toPersianDigits(sekkehBubblePct.toFixed(2)) + '٪ (' + formatNumber(sekkehBubble, 0) + ' تومان)';
+    }
+
+    function resetBubbleDefaults() {
+      document.getElementById('bubble-usd-input').value = 286000;
+      document.getElementById('bubble-ons-input').value = 3573.34;
+      document.getElementById('bubble-gold-market').value = 25300000;
+      document.getElementById('bubble-sekkeh-market').value = 262700000;
+      runBubbleCalculator();
+      showToast('نرخ‌های واقعی ۵ آذر ۱۴۰۵ بازگردانی شد');
+    }
+
+    // ==================== TAB 4: PERSONAL TRADE JOURNAL ====================
+    function renderJournalList() {
+      var container = document.getElementById('journal-list-container');
+      var badge = document.getElementById('journal-count-badge');
+      if (badge) badge.textContent = toPersianDigits(appState.journalEntries.length);
+      if (!container) return;
+
+      if (appState.journalEntries.length === 0) {
+        container.innerHTML = '<div class="p-8 text-center g-muted text-xs">هنوز برنامه معاملاتی ثبت نکرده‌اید. از فرم کنار یا دکمه «ثبت در برنامه ترید» استفاده کنید.</div>';
+        return;
+      }
+
+      var html = '';
+      for (var i = 0; i < appState.journalEntries.length; i++) {
+        var item = appState.journalEntries[i];
+        var statusClass = item.status === 'پوزیشن فعال' ? 'badge-buy' : (item.status === 'بسته‌شده' ? 'badge-info' : 'badge-wait');
+        html += '<div class="p-4 rounded-2xl g-surface-alt border g-border flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">' +
+          '<div class="space-y-1">' +
+            '<div class="flex flex-wrap items-center gap-2">' +
+              '<span class="text-sm font-extrabold">' + item.asset + '</span>' +
+              '<span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full badge-info">' + item.type + '</span>' +
+              '<span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full ' + statusClass + '">' + item.status + '</span>' +
+            '</div>' +
+            '<div class="flex flex-wrap items-center gap-4 text-xs pt-1">' +
+              '<span>ورود: <strong class="text-blue-600 num-ltr">' + item.entry + '</strong></span>' +
+              '<span>حد سود: <strong class="text-emerald-600 num-ltr">' + item.tp + '</strong></span>' +
+              '<span>حد ضرر: <strong class="text-rose-600 num-ltr">' + item.sl + '</strong></span>' +
+            '</div>' +
+            '<p class="text-xs g-muted pt-0.5">' + item.note + '</p>' +
+          '</div>' +
+          '<div class="flex items-center gap-2 self-end sm:self-center shrink-0">' +
+            '<button type="button" onclick="cycleJournalStatus(' + item.id + ')" class="px-3 py-1.5 rounded-full text-[11px] font-bold bg-white dark:bg-slate-800 border g-border hover:border-blue-500">تغییر وضعیت</button>' +
+            '<button type="button" onclick="deleteJournalEntry(' + item.id + ')" class="p-1.5 rounded-full text-rose-600 hover:bg-rose-100" title="حذف">' +
+              '<i data-lucide="trash-2" class="w-4 h-4"></i>' +
+            '</button>' +
+          '</div>' +
+        '</div>';
+      }
+      container.innerHTML = html;
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    function addJournalEntry() {
+      var asset = document.getElementById('j-asset').value;
+      var type = document.getElementById('j-type').value;
+      var entry = document.getElementById('j-entry').value.trim() || '24,400,000';
+      var tp = document.getElementById('j-tp').value.trim() || '26,300,000';
+      var sl = document.getElementById('j-sl').value.trim() || '23,900,000';
+      var note = document.getElementById('j-note').value.trim() || 'برنامه ورود ثبت‌شده توسط معامله‌گر';
+
+      appState.journalEntries.unshift({
+        id: Date.now(),
+        asset: asset,
+        type: type,
+        entry: entry,
+        tp: tp,
+        sl: sl,
+        note: note,
+        status: 'در انتظار ورود'
+      });
+
+      document.getElementById('j-entry').value = '';
+      document.getElementById('j-tp').value = '';
+      document.getElementById('j-sl').value = '';
+      document.getElementById('j-note').value = '';
+
+      saveJournalState();
+      renderJournalList();
+      showToast('برنامه معاملاتی جدید با موفقیت ذخیره شد');
+    }
+
+    function quickSaveCurrentSetup() {
+      var a = getAssetById(appState.selectedAssetId);
+      if (!a) return;
+      appState.journalEntries.unshift({
+        id: Date.now(),
+        asset: a.name,
+        type: a.verdictBadge,
+        entry: String(a.entryPrimaryNum),
+        tp: String(a.tp1Num),
+        sl: String(a.slNum),
+        note: a.headline,
+        status: 'در انتظار ورود'
+      });
+      saveJournalState();
+      renderJournalList();
+      showToast('ستاپ پیشنهادی ' + a.name + ' در برنامه ترید شما ذخیره شد');
+    }
+
+    function cycleJournalStatus(id) {
+      var order = ['در انتظار ورود', 'پوزیشن فعال', 'بسته‌شده'];
+      for (var i = 0; i < appState.journalEntries.length; i++) {
+        if (appState.journalEntries[i].id === id) {
+          var cur = appState.journalEntries[i].status;
+          var idx = order.indexOf(cur);
+          appState.journalEntries[i].status = order[(idx + 1) % order.length];
+          break;
+        }
+      }
+      saveJournalState();
+      renderJournalList();
+    }
+
+    function deleteJournalEntry(id) {
+      var next = [];
+      for (var i = 0; i < appState.journalEntries.length; i++) {
+        if (appState.journalEntries[i].id !== id) {
+          next.push(appState.journalEntries[i]);
+        }
+      }
+      appState.journalEntries = next;
+      saveJournalState();
+      renderJournalList();
+      showToast('آیتم از برنامه ترید حذف شد');
+    }
+
+    // ==================== TAB 5: PRO TRADER SUITE DATA & LOGIC ====================
+    var PRO_ASSETS = [
+      {
+        id: 'abshodeh',
+        name: 'مثقال طلا و آبشده نقدی',
+        tag: 'بازار طلای ایران',
+        price: '۱۱۰٬۰۰۰٬۰۰۰ تومان',
+        dailyHigh: '۱۱۲٬۰۰۰٬۰۰۰ تومان (آبشده ۳ آذر: ۱۱۱ میلیون)',
+        rsi: '۶۶ (شتاب صعودی قوی)',
+        verdict: 'خرید در اصلاح یا شکست ۱۱۴ میلیون',
+        verdictClass: 'badge-buy',
+        entryZone: '۱۰۶٬۰۰۰٬۰۰۰ تا ۱۰۸٬۰۰۰٬۰۰۰ تومان (یا شکست ۱۱۴٫۲ میلیون)',
+        tpZone: 'پله اول: ۱۱۴٬۰۰۰٬۰۰۰ | پله دوم (سقف تاریخی): ۱۱۸٬۰۰۰٬۰۰۰ تومان',
+        slZone: 'تثبیت زیر ۱۰۴٬۵۰۰٬۰۰۰ تومان (حمایت کلیدی: ۱۰۰ میلیون)',
+        analysis: 'مثقال طلا با محرک رشد دلار تا مرز ۱۱۲ میلیون تومان جهش کرد و با عرضه در سقف، در ۱۱۰ میلیون تومان بسته شد. عبور و تثبیت بالای مقاومت ۱۱۴ میلیون تومانی مسیر را به سمت سقف تاریخی ۱۱۸ میلیون تومان باز می‌کند.',
+        sourceName: 'تحلیل تکنیکال مثقال و آبشده در TGJU',
+        sourceUrl: 'https://www.tgju.org/news/4007304/%D9%85%D8%AB%D9%82%D8%A7%D9%84-%D8%B7%D9%84%D8%A7-%D8%A8%D9%87-%D9%85%D8%B1%D8%B2-%DB%B1%DB%B1%DB%B2-%D9%85%DB%8C%D9%84%DB%8C%D9%88%D9%86-%D8%B1%D8%B3%DB%8C%D8%AF-%D8%AE%D8%B1%DB%8C%D8%AF%D8%A7%D8%B1%D8%A7%D9%86-%D8%AF%D8%B1-%D8%AA%D8%B9%D9%82%DB%8C%D8%A8-%D8%B3%D9%82%D9%81-%D8%AA%D8%A7%D8%B1%DB%8C%D8%AE%DB%8C'
+      },
+      {
+        id: 'usdt',
+        name: 'تتر بازار داخلی (USDT/IRR)',
+        tag: 'رمزارز / پیش‌نگر دلار',
+        price: '۲۹۸٬۰۰۰ تومان',
+        dailyHigh: 'رشد +۴٫۶۲٪ روزانه (عبور از ۲۹۲ و ۲۹۸ هزار تومان)',
+        rsi: '۷۰ (پرمیوم +۱۲ هزار تومانی نسبت به دلار ۲۸۶ هزار)',
+        verdict: 'صبر برای تخلیه اسپرد تتر-دلار',
+        verdictClass: 'badge-wait',
+        entryZone: '۲۸۸٬۰۰۰ تا ۲۹۰٬۰۰۰ تومان (هم‌گرایی با نرخ نقدی دلار)',
+        tpZone: 'پله اول: ۲۹۸٬۰۰۰ | پله دوم: مرز روانی ۳۰۰٬۰۰۰ تومان',
+        slZone: 'تثبیت زیر ۲۸۳٬۵۰۰ تومان (کف ۱ آذر: ۲۷۱٬۰۰۰ تومان)',
+        analysis: 'نرخ تتر در صرافی‌های داخلی چهارشنبه شب از ۲۹۸ هزار تومان عبور کرد و بالاتر از دلار نقدی ایستاد. خرید در اسپرد مثبت ۱۲ هزار تومانی پرریسک است؛ بهترین ورود در اصلاح تتر به کانال ۲۸۸ تا ۲۹۰ هزار تومان است.',
+        sourceName: 'گزارش بازار تتر و دلار در TGJU',
+        sourceUrl: 'https://www.tgju.org/news/4008942/%D8%AA%D8%AA%D8%B1-%D8%AF%D8%B1-%D8%A8%D8%A7%D8%B2%D8%A7%D8%B1-%D8%AF%D8%A7%D8%AE%D9%84%DB%8C-%D8%A7%D8%B2-%D9%85%D8%B1%D8%B2-%DB%B2%DB%B9%DB%B8-%D9%87%D8%B2%D8%A7%D8%B1-%D8%AA%D9%88%D9%85%D8%A7%D9%86-%D8%B9%D8%A8%D9%88%D8%B1-%DA%A9%D8%B1%D8%AF'
+      },
+      {
+        id: 'goldetf',
+        name: 'صندوق‌های طلای بورس (Gold ETFs)',
+        tag: 'بورس کالا / بدون ریسک نگهداری',
+        price: 'ورود ۴٫۷ همت / خروج اصلاحی ۱٫۸ همت',
+        dailyHigh: 'همبستگی مستقیم با دلار ۲۸۶ هزار و شمش مرکز مبادله',
+        rsi: '۶۲ (تعادل پس از شناسایی سود ۴ آذر)',
+        verdict: 'ورود پله‌ای در حباب NAV زیر ۲٪',
+        verdictClass: 'badge-info',
+        entryZone: 'هنگام اصلاح طلای ۱۸ عیار به ۲۴٫۴ میلیون (مثقال ۱۰۸ میلیون)',
+        tpZone: 'خروج پله‌ای در مقاومت ۲۶٫۶ میلیون طلای ۱۸ عیار (حباب بالای ۵٪)',
+        slZone: 'خروج در صورت تثبیت دلار زیر ۲۷۴ هزار تومان',
+        analysis: 'در ۳ آذر هم‌زمان با خروج ۴٫۷ همت از صندوق‌های درآمد ثابت، صندوق‌های طلا یکپارچه مثبت شدند و در ۴ آذر ۱٫۸ همت شناسایی سود ثبت کردند. بهترین زمان خرید واحدهای صندوق طلا، روزهای حراج شمش (۸ و ۱۰ آذر) هنگام کاهش حباب اسمی نسبت به NAV است.',
+        sourceName: 'گزارش نقدینگی صندوق‌های طلا در TGJU',
+        sourceUrl: 'https://www.tgju.org/news/4006604/%D9%88%D8%B1%D9%88%D8%AF-%D9%BE%D9%88%D9%84-%D8%A8%D9%87-%D8%B5%D9%86%D8%AF%D9%88%D9%82-%D9%87%D8%A7%DB%8C-%D8%B7%D9%84%D8%A7-%DB%B4-%DB%B7-%D9%87%D9%85%D8%AA-%D8%A7%D8%B2-%D8%AF%D8%B1%D8%A2%D9%85%D8%AF-%D8%AB%D8%A7%D8%A8%D8%AA-%D8%AE%D8%A7%D8%B1%D8%AC-%D8%B4%D8%AF'
+      }
+    ];
+
+    var PRO_IND_DATA = {
+      xauusd: {
+        name: 'اونس جهانی طلا (XAU/USD)',
+        labels: ['24 Nov 12:00', '24 Nov 20:00', '25 Nov 08:00', '25 Nov 16:00', '25 Nov 23:00', '26 Nov 05:00', '26 Nov 09:30'],
+        prices: [3615.00, 3580.00, 3550.00, 3522.68, 3496.00, 3591.00, 3573.34],
+        sma20: [3635.00, 3610.00, 3585.00, 3560.00, 3542.00, 3548.00, 3552.10],
+        vwap: [3620.00, 3595.00, 3565.00, 3538.00, 3518.00, 3555.00, 3558.40],
+        fibLevel: 3600.00,
+        fibLabel: 'تراز ۵۰٪ فیبوناچی (۲۰۲۲-۲۰۲۶): $3,600.00',
+        macd: [-18.5, -22.0, -25.4, -19.8, -12.3, 8.4, 14.2],
+        macdStatus: 'مثبت و رو به بالا (Bullish Reversal)',
+        readouts: [
+          { label: 'میانگین متحرک SMA20', val: '$3,552.10 (زیر قیمت بازار)' },
+          { label: 'قیمت وزنی حجم (VWAP)', val: '$3,558.40 (حمایت خریداران)' },
+          { label: 'تراز کلیدی فیبوناچی', val: '$3,600.00 (۵۰٪ کل رالی)' },
+          { label: 'وضعیت کندلی و MACD', val: 'Morning Star + MACD مثبت' }
+        ],
+        summary: 'طبق گزارش تکنیکال LiteFinance و StoneX، قرار گرفتن SMA20 و VWAP در زیر قیمت فعلی (۳٬۵۷۳٫۳۴ دلار) همراه با صعود هیستوگرام MACD در ناحیه مثبت و الگوی Morning Star روی ۳٬۵۱۱٫۷۹ دلار، فشار خرید کوتاه‌مدت را تأیید می‌کند؛ اما برای ابطال روند نزولی میان‌مدت، تثبیت بالای تراز ۵۰٪ فیبوناچی (۳٬۶۰۰ دلار) و مقاومت ۳٬۶۴۳٫۲۴ دلار ضروری است.'
+      },
+      abshodeh: {
+        name: 'مثقال طلا و آبشده نقدی (تومان)',
+        labels: ['۳۰ آبان', '۱ آذر', '۲ آذر', '۳ آذر (ظهر)', '۳ آذر (عصر)', '۴ آذر (سقف)', '۵ آذر (فعلی)'],
+        prices: [103500000, 104200000, 106000000, 108500000, 111000000, 112000000, 110000000],
+        sma20: [104000000, 104100000, 104600000, 105500000, 106800000, 107900000, 108400000],
+        vwap: [103800000, 104300000, 105400000, 107200000, 109100000, 110200000, 109500000],
+        fibLevel: 114000000,
+        fibLabel: 'مقاومت فیبوناچی گسترشی و تکنیکال: ۱۱۴٬۰۰۰٬۰۰۰ تومان',
+        macd: [-450000, -120000, 680000, 1450000, 2300000, 2650000, 1950000],
+        macdStatus: 'فاز صعودی قوی (RSI = 66)',
+        readouts: [
+          { label: 'میانگین متحرک SMA20', val: '۱۰۸٬۴۰۰٬۰۰۰ تومان' },
+          { label: 'تراز VWAP معاملات', val: '۱۰۹٬۵۰۰٬۰۰۰ تومان' },
+          { label: 'مقاومت کلیدی پیش رو', val: '۱۱۴٬۰۰۰٬۰۰۰ تومان' },
+          { label: 'سقف تاریخی هدف', val: '۱۱۸٬۰۰۰٬۰۰۰ تومان' }
+        ],
+        summary: 'مثقال طلا بالای میانگین متحرک ۲۰ دوره‌ای (۱۰۸.۴ میلیون) و خط VWAP (۱۰۹.۵ میلیون) معامله می‌شود و هیستوگرام MACD مومنتوم مثبت قوی را نشان می‌دهد. اصلاح تا محدوده ۱۰۶ تا ۱۰۸ میلیون پولبک به SMA20 محسوب شده و شکست ۱۱۴ میلیون تومان مسیر ۱۱۸ میلیون را باز می‌کند.'
+      },
+      usdt: {
+        name: 'تتر بازار داخلی (USDT/IRR)',
+        labels: ['۱ آذر', '۲ آذر', '۳ آذر (صبح)', '۳ آذر (شب)', '۴ آذر (ظهر)', '۴ آذر (شب)', '۵ آذر'],
+        prices: [271000, 276500, 284000, 292000, 291500, 298000, 296500],
+        sma20: [269500, 271200, 274500, 279000, 283500, 287200, 289400],
+        vwap: [270500, 274000, 280500, 287500, 289000, 293500, 293000],
+        fibLevel: 286000,
+        fibLabel: 'تراز تعادلی دلار آزاد (حمایت فیبوناچی): ۲۸۶٬۰۰۰ تومان',
+        macd: [420, 1150, 2600, 4100, 3800, 5200, 4400],
+        macdStatus: 'اشباع خرید و واگرایی اسپرد',
+        readouts: [
+          { label: 'میانگین متحرک SMA20', val: '۲۸۹٬۴۰۰ تومان' },
+          { label: 'قیمت وزنی حجم (VWAP)', val: '۲۹۳٬۰۰۰ تومان' },
+          { label: 'تراز برابری دلار نقدی', val: '۲۸۶٬۰۰۰ تومان' },
+          { label: 'مقاومت سقف لحظه‌ای', val: '۲۹۸٬۰۰۰ تا ۳۰۰٬۰۰۰ تومان' }
+        ],
+        summary: 'فاصله گرفتن تتر (۲۹۸ هزار تومان) از میانگین متحرک SMA20 (۲۸۹٬۴۰۰ تومان) و نرخ دلار آزاد (۲۸۶ هزار تومان) نشان‌دهنده هیجان خرید شبانه است. بهترین استراتژی، صبر برای بازگشت قیمت به محدوده SMA20 (۲۸۸ تا ۲۹۰ هزار تومان) پیش از ورود مجدد است.'
+      },
+      eurusd: {
+        name: 'یورو به دلار آمریکا (EUR/USD)',
+        labels: ['20 Nov', '21 Nov', '22 Nov', '23 Nov', '24 Nov', '25 Nov', '26 Nov'],
+        prices: [1.1080, 1.1045, 1.0995, 1.0940, 1.0915, 1.0960, 1.0978],
+        sma20: [1.1095, 1.1072, 1.1045, 1.1018, 1.0992, 1.0975, 1.0968],
+        vwap: [1.1085, 1.1055, 1.1015, 1.0975, 1.0945, 1.0955, 1.0964],
+        fibLevel: 1.0900,
+        fibLabel: 'حمایت ۶۱.۸٪ فیبوناچی بلندمدت: 1.0900',
+        macd: [-0.0032, -0.0038, -0.0041, -0.0035, -0.0022, -0.0005, 0.0008],
+        macdStatus: 'تقاطع صعودی از کف فیبوناچی',
+        readouts: [
+          { label: 'میانگین متحرک SMA20', val: '1.0968 (تثبیت بالای میانگین)' },
+          { label: 'قیمت وزنی حجم (VWAP)', val: '1.0964' },
+          { label: 'فیبوناچی ۶۱.۸٪ بلندمدت', val: '1.0900 (حمایت معتبر)' },
+          { label: 'ماشه صعودی (Trigger)', val: '1.1000 به سمت 1.1105' }
+        ],
+        summary: 'طبق تحلیل StoneX، جفت‌ارز EUR/USD پس از دفاع دقیق از سطح ۶۱.۸٪ فیبوناچی (۱.۰۹۰۰) اکنون بالای SMA20 (۱.۰۹۶۸) برگشته و هیستوگرام MACD وارد فاز مثبت شده است. شکست ۱.۱۰۰۰ سیگنال خرید به سمت ۱.۱۱۰۵ تا ۱.۱۱۴۵ را فعال می‌کند.'
+      }
+    };
+
+    var PRO_CALENDAR_EVENTS = [
+      {
+        id: 1,
+        scope: 'global',
+        scopeLabel: 'جهانی (آمریکا)',
+        date: 'چهارشنبه ۴ آذر ۱۴۰۵ (25 Nov)',
+        title: 'انتشار شاخص تورم هسته PCE آمریکا (معیار اصلی فدرال رزرو)',
+        actual: '۳٫۳٪ سالانه (۰٫۳٪ ماهانه) — بالاترترین از ۱۹۹۲',
+        impact: 'شدت اثر: بسیار بالا',
+        impactClass: 'badge-sell',
+        tradingNote: 'باعث افزایش احتمال رشد نرخ بهره فدرال رزرو به ۹۳٫۵٪ و فشار بر اونس طلا زیر ۳٬۶۰۰ دلار شد.',
+        sourceUrl: 'https://www.stonex.com/en-gb/news-and-analysis/gold-forecast-gold-loses-3500-as-tariff-fears-and-inflation-revive-rate-concerns-2026-11-25/'
+      },
+      {
+        id: 2,
+        scope: 'global',
+        scopeLabel: 'جهانی (آمریکا و اروپا)',
+        date: 'پنجشنبه ۵ آذر ۱۴۰۵ (26 Nov)',
+        title: 'تعطیلات روز شکرگزاری آمریکا (Thanksgiving) و صورت‌جلسه بانک مرکزی اروپا (ECB)',
+        actual: 'بستن موقعیت‌های فروش (Short Covering) در طلا',
+        impact: 'شدت اثر: متوسط / نوسانی',
+        impactClass: 'badge-info',
+        tradingNote: 'کاهش حجم معاملات آمریکا و بستن پوزیشن‌های Short باعث بازگشت اونس طلا از ۳٬۴۹۶ به ۳٬۵۷۳ دلار شد.',
+        sourceUrl: 'https://www.tgju.org/news/4009482/%D8%A8%D8%B3%D8%AA%D9%86-%D9%85%D9%88%D9%82%D8%B9%DB%8C%D8%AA-%D9%87%D8%A7%DB%8C-%D9%81%D8%B1%D9%88%D8%B4-%D9%BE%DB%8C%D8%B4-%D8%A7%D8%B2-%D8%AA%D8%B9%D8%B7%DB%8C%D9%84%D8%A7%D8%AA-%D8%A2%D9%85%D8%B1%DB%8C%DA%A9%D8%A7-%D9%85%D8%B9%D8%A7%D9%85%D9%84%D8%A7%D8%AA-%D8%B7%D9%84%D8%A7-%D8%B1%D8%A7-%D8%AA%D8%AD%D8%AA-%D8%AA%D8%A3%D8%AB%DB%8C%D8%B1-%D9%82%D8%B1%D8%A7%D8%B1-%D8%AF%D8%A7%D8%AF'
+      },
+      {
+        id: 3,
+        scope: 'global',
+        scopeLabel: 'جهانی (منطقه یورو و آمریکا)',
+        date: 'جمعه ۶ آذر ۱۴۰۵ (27 Nov)',
+        title: 'شاخص اولیه تورم مصرف‌کننده اروپا (CPI / HICP)، نرخ بیکاری و تراز تجاری آمریکا',
+        actual: 'در انتظار انتشار (ساعت ۰۰:۰۰ و ۰۵:۳۰)',
+        impact: 'شدت اثر: بالا بر EUR/USD',
+        impactClass: 'badge-wait',
+        tradingNote: 'تعیین‌کننده توان یورو برای شکست مقاومت کلیدی ۱.۱۰۰۰ به سمت تارگت ۱.۱۱۰۵.',
+        sourceUrl: 'https://www.stonex.com/en-gb/news-and-analysis/eur-usd-forecast-markets-bounce-off-lows-after-damaging-week/'
+      },
+      {
+        id: 4,
+        scope: 'domestic',
+        scopeLabel: 'داخلی (بانک مرکزی ایران)',
+        date: 'یکشنبه ۸ آذر ۱۴۰۵',
+        title: 'نخستین حراج شمش طلای بانک مرکزی در هفته جاری (مرکز مبادله)',
+        actual: 'سقف خرید هفتگی: ۲۵ کیلوگرم',
+        impact: 'شدت اثر: بالا بر حباب طلا و آبشده',
+        impactClass: 'badge-wait',
+        tradingNote: 'افزایش عرضه شمش می‌تواند حباب ۴٫۵٪ طلای ۱۸ عیار را کاهش داده و فرصت ورود در حمایت ۲۴٫۴ میلیون ایجاد کند.',
+        sourceUrl: 'https://www.tgju.org/news/4007228/%D8%AC%D9%87%D8%B4-%DB%B8-%D8%AF%D8%B1%D8%B5%D8%AF%DB%8C-%D8%B7%D9%84%D8%A7%DB%8C-%DB%B1%DB%B8-%D8%B9%DB%8C%D8%A7%D8%B1-%D8%AF%D9%84%D8%A7%D8%B1-%D8%AA%D8%A7-%DA%A9%D8%AC%D8%A7-%D9%85%DB%8C-%D8%AA%D9%88%D8%A7%D9%86%D8%AF-%D8%B7%D9%84%D8%A7-%D8%B1%D8%A7-%D8%A8%D8%A7%D9%84%D8%A7-%D8%A8%D8%A8%D8%B1%D8%AF'
+      },
+      {
+        id: 5,
+        scope: 'domestic',
+        scopeLabel: 'داخلی (بانک مرکزی ایران)',
+        date: 'سه‌شنبه ۱۰ آذر ۱۴۰۵',
+        title: 'دومین حراج شمش طلای مرکز مبادله و رصد عرضه اسکناس ارزی',
+        actual: 'عرضه شمش به متقاضیان رسمی',
+        impact: 'شدت اثر: بالا بر سکه و صندوق‌های طلا',
+        impactClass: 'badge-info',
+        tradingNote: 'مناسب‌ترین زمان برای بررسی حباب NAV صندوق‌های طلا و ورود پله‌ای کم‌ریسک.',
+        sourceUrl: 'https://www.tgju.org/news/4007304/%D9%85%D8%AB%D9%82%D8%A7%D9%84-%D8%B7%D9%84%D8%A7-%D8%A8%D9%87-%D9%85%D8%B1%D8%B2-%DB%B1%DB%B1%DB%B2-%D9%85%DB%8C%D9%84%DB%8C%D9%88%D9%86-%D8%B1%D8%B3%DB%8C%D8%AF-%D8%AE%D8%B1%DB%8C%D8%AF%D8%A7%D8%B1%D8%A7%D9%86-%D8%AF%D8%B1-%D8%AA%D8%B9%D9%82%DB%8C%D8%A8-%D8%B3%D9%82%D9%81-%D8%AA%D8%A7%D8%B1%DB%8C%D8%AE%DB%8C'
+      },
+      {
+        id: 6,
+        scope: 'global',
+        scopeLabel: 'جهانی (فدرال رزرو آمریکا)',
+        date: 'چهارشنبه ۱۸ آذر ۱۴۰۵ (9 Dec 2026)',
+        title: 'نشست کمیته بازار باز فدرال رزرو (FOMC) و تصمیم نرخ بهره آمریکا',
+        actual: 'احتمال ۹۳٫۵٪ افزایش به ۴٫۰۰–۴٫۲۵٪ (CME Group)',
+        impact: 'شدت اثر: حیاتی (تعیین روند ماهانه)',
+        impactClass: 'badge-sell',
+        tradingNote: 'مهم‌ترین رویداد کلان ماه که جهت نهایی اونس طلا بین حمایت ۳٬۳۹۲ و سقف ۴٬۲۰۰ دلار را مشخص می‌کند.',
+        sourceUrl: 'https://www.litefinance.org/blog/analysts-opinions/gold-price-prediction-forecast/daily-and-weekly/'
+      }
+    ];
+
+    var proState = {
+      showFib: true,
+      showMA: true,
+      calendarFilter: 'all',
+      checklist: [
+        { id: 1, text: 'نسبت ریسک به ریوارد (R/R) معامله در ماشین‌حساب حداقل ۱ به ۱.۵ است', checked: true },
+        { id: 2, text: 'ورود در سقف هیجانی روزانه نیست (نزدیک حمایت یا پس از تثبیت شکست مقاومت است)', checked: true },
+        { id: 3, text: 'حباب ذاتی نماد (در طلا و سکه) یا اسپرد تتر-دلار در محدوده متعادل قرار دارد', checked: true },
+        { id: 4, text: 'سرمایه به ۲ یا ۳ پله تقسیم شده و با تمام نقدینگی در یک نقطه وارد نمی‌شوم', checked: true },
+        { id: 5, text: 'حد ضرر (Stop Loss) قطعی قبل از ورود مشخص و در برنامه ترید ثبت شده است', checked: true },
+        { id: 6, text: 'زمان ورود با لحظه انتشار خبر تورمی آمریکا یا حراج شمش تداخل پرریسک ندارد', checked: false }
+      ]
+    };
+
+    var proTechChartInstance = null;
+    var proMacdChartInstance = null;
+
+    function renderProAssets() {
+      var container = document.getElementById('pro-assets-grid');
+      if (!container) return;
+      var html = '';
+      for (var i = 0; i < PRO_ASSETS.length; i++) {
+        var item = PRO_ASSETS[i];
+        html += '<div class="g-card p-5 flex flex-col justify-between space-y-4 border-t-4 border-t-blue-600">' +
+          '<div class="space-y-3">' +
+            '<div class="flex items-start justify-between gap-2">' +
+              '<div>' +
+                '<span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full badge-info">' + item.tag + '</span>' +
+                '<h3 class="text-base font-extrabold mt-1">' + item.name + '</h3>' +
+              '</div>' +
+              '<span class="text-[11px] font-extrabold px-2.5 py-1 rounded-full ' + item.verdictClass + '">' + item.verdict + '</span>' +
+            '</div>' +
+            '<div class="p-3 rounded-2xl g-surface-alt space-y-1">' +
+              '<div class="flex items-center justify-between text-xs">' +
+                '<span class="g-muted">نرخ / وضعیت فعلی:</span>' +
+                '<span class="font-extrabold text-blue-600">' + item.price + '</span>' +
+              '</div>' +
+              '<div class="flex items-center justify-between text-[11px]">' +
+                '<span class="g-muted">نوسان و سقف:</span>' +
+                '<span class="font-bold text-emerald-600">' + item.dailyHigh + '</span>' +
+              '</div>' +
+              '<div class="flex items-center justify-between text-[11px]">' +
+                '<span class="g-muted">شاخص تکنیکال:</span>' +
+                '<span class="font-bold">' + item.rsi + '</span>' +
+              '</div>' +
+            '</div>' +
+            '<p class="text-xs g-muted leading-relaxed">' + item.analysis + '</p>' +
+            '<div class="space-y-1.5 text-xs pt-1">' +
+              '<div class="p-2.5 rounded-xl bg-emerald-50/60 dark:bg-emerald-950/25 border border-emerald-200 dark:border-emerald-800/50">' +
+                '<span class="font-extrabold text-emerald-700 dark:text-emerald-400 block">محدوده ورود پیشنهادی:</span>' +
+                '<span>' + item.entryZone + '</span>' +
+              '</div>' +
+              '<div class="p-2.5 rounded-xl bg-indigo-50/60 dark:bg-indigo-950/25 border border-indigo-200 dark:border-indigo-800/50">' +
+                '<span class="font-extrabold text-indigo-700 dark:text-indigo-400 block">اهداف خروج با سود (TP):</span>' +
+                '<span>' + item.tpZone + '</span>' +
+              '</div>' +
+              '<div class="p-2.5 rounded-xl bg-rose-50/60 dark:bg-rose-950/25 border border-rose-200 dark:border-rose-800/50">' +
+                '<span class="font-extrabold text-rose-700 dark:text-rose-400 block">حد ضرر (Stop Loss):</span>' +
+                '<span>' + item.slZone + '</span>' +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="pt-3 border-t g-border flex items-center justify-between text-xs">' +
+            '<a href="' + item.sourceUrl + '" target="_blank" rel="noopener noreferrer" class="font-bold text-blue-600 hover:underline flex items-center gap-1">' +
+              '<span>' + item.sourceName + '</span>' +
+              '<i data-lucide="external-link" class="w-3.5 h-3.5"></i>' +
+            '</a>' +
+          '</div>' +
+        '</div>';
+      }
+      container.innerHTML = html;
+    }
+
+    function toggleProLayer(layer) {
+      if (layer === 'fib') {
+        proState.showFib = !proState.showFib;
+        var fibBtn = document.getElementById('toggle-fib-btn');
+        if (fibBtn) {
+          fibBtn.textContent = 'سطوح فیبوناچی: ' + (proState.showFib ? 'فعال' : 'غیرفعال');
+          fibBtn.className = proState.showFib
+            ? 'px-3 py-1.5 rounded-full text-xs font-bold bg-blue-600 text-white transition-all'
+            : 'px-3 py-1.5 rounded-full text-xs font-semibold g-surface-alt g-muted border g-border transition-all';
+        }
+      } else if (layer === 'ma') {
+        proState.showMA = !proState.showMA;
+        var maBtn = document.getElementById('toggle-ma-btn');
+        if (maBtn) {
+          maBtn.textContent = 'SMA20 و VWAP: ' + (proState.showMA ? 'فعال' : 'غیرفعال');
+          maBtn.className = proState.showMA
+            ? 'px-3 py-1.5 rounded-full text-xs font-bold bg-purple-600 text-white transition-all'
+            : 'px-3 py-1.5 rounded-full text-xs font-semibold g-surface-alt g-muted border g-border transition-all';
+        }
+      }
+      updateProIndicatorChart();
+    }
+
+    function updateProIndicatorChart() {
+      var sel = document.getElementById('pro-ind-symbol');
+      var sym = sel ? sel.value : 'xauusd';
+      var d = PRO_IND_DATA[sym] || PRO_IND_DATA.xauusd;
+
+      // Update readouts
+      var roContainer = document.getElementById('pro-indicator-readouts');
+      if (roContainer) {
+        var rHtml = '';
+        for (var i = 0; i < d.readouts.length; i++) {
+          rHtml += '<div class="p-3 rounded-2xl g-surface-alt border g-border">' +
+            '<span class="text-[11px] g-muted block">' + d.readouts[i].label + '</span>' +
+            '<span class="text-xs sm:text-sm font-extrabold mt-0.5 block">' + d.readouts[i].val + '</span>' +
+          '</div>';
+        }
+        roContainer.innerHTML = rHtml;
+      }
+
+      var cap = document.getElementById('pro-chart-caption');
+      if (cap) cap.textContent = d.name + ' — ' + d.fibLabel;
+
+      var macdBadge = document.getElementById('pro-macd-status-badge');
+      if (macdBadge) macdBadge.textContent = d.macdStatus;
+
+      var sumText = document.getElementById('pro-ind-summary-text');
+      if (sumText) sumText.textContent = d.summary;
+
+      var canvasMain = document.getElementById('proTechChart');
+      var canvasMacd = document.getElementById('proMacdChart');
+      if (!canvasMain || !canvasMacd || typeof Chart === 'undefined') return;
+
+      if (proTechChartInstance) proTechChartInstance.destroy();
+      if (proMacdChartInstance) proMacdChartInstance.destroy();
+
+      var textColor = appState.darkMode ? '#CBD5E1' : '#475569';
+      var gridColor = appState.darkMode ? 'rgba(148, 163, 184, 0.12)' : 'rgba(148, 163, 184, 0.2)';
+
+      var datasets = [
+        {
+          label: 'قیمت بازار',
+          data: d.prices,
+          borderColor: '#1A73E8',
+          backgroundColor: 'rgba(26, 115, 232, 0.1)',
+          borderWidth: 3,
+          fill: true,
+          tension: 0.3,
+          pointRadius: 4
+        }
+      ];
+
+      if (proState.showMA) {
+        datasets.push({
+          label: 'میانگین متحرک SMA20',
+          data: d.sma20,
+          borderColor: '#7C3AED',
+          borderWidth: 2,
+          borderDash: [5, 3],
+          pointRadius: 0,
+          fill: false,
+          tension: 0.3
+        });
+        datasets.push({
+          label: 'شاخص VWAP',
+          data: d.vwap,
+          borderColor: '#0D9488',
+          borderWidth: 2,
+          borderDash: [2, 2],
+          pointRadius: 0,
+          fill: false,
+          tension: 0.3
+        });
+      }
+
+      if (proState.showFib) {
+        var fibArr = [];
+        for (var f = 0; f < d.labels.length; f++) fibArr.push(d.fibLevel);
+        datasets.push({
+          label: d.fibLabel,
+          data: fibArr,
+          borderColor: '#D97706',
+          borderWidth: 2,
+          borderDash: [6, 4],
+          pointRadius: 0,
+          fill: false
+        });
+      }
+
+      proTechChartInstance = new Chart(canvasMain, {
+        type: 'line',
+        data: {
+          labels: d.labels,
+          datasets: datasets
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: {
+              display: true,
+              labels: { color: textColor, font: { family: 'Vazirmatn', size: 11 } }
+            }
+          },
+          scales: {
+            x: { ticks: { color: textColor, font: { family: 'Vazirmatn', size: 10 } }, grid: { color: gridColor } },
+            y: { ticks: { color: textColor, font: { family: 'Vazirmatn', size: 10 } }, grid: { color: gridColor } }
+          }
+        }
+      });
+
+      var macdColors = [];
+      for (var m = 0; m < d.macd.length; m++) {
+        macdColors.push(d.macd[m] >= 0 ? 'rgba(19, 115, 51, 0.75)' : 'rgba(197, 34, 31, 0.75)');
+      }
+
+      proMacdChartInstance = new Chart(canvasMacd, {
+        type: 'bar',
+        data: {
+          labels: d.labels,
+          datasets: [
+            {
+              label: 'MACD Histogram',
+              data: d.macd,
+              backgroundColor: macdColors,
+              borderRadius: 6
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { ticks: { color: textColor, font: { family: 'Vazirmatn', size: 9 } }, grid: { display: false } },
+            y: { ticks: { color: textColor, font: { family: 'Vazirmatn', size: 9 } }, grid: { color: gridColor } }
+          }
+        }
+      });
+    }
+
+    function setCalendarFilter(filter) {
+      proState.calendarFilter = filter;
+      var filters = ['all', 'domestic', 'global'];
+      for (var i = 0; i < filters.length; i++) {
+        var f = filters[i];
+        var btn = document.getElementById('cal-filter-' + f);
+        if (btn) {
+          btn.className = (f === filter)
+            ? 'px-2.5 py-1 rounded-full font-bold bg-blue-600 text-white'
+            : 'px-2.5 py-1 rounded-full font-semibold g-muted hover:text-blue-600';
+        }
+      }
+      renderProCalendar();
+    }
+
+    function renderProCalendar() {
+      var container = document.getElementById('pro-calendar-list');
+      if (!container) return;
+      var html = '';
+      for (var i = 0; i < PRO_CALENDAR_EVENTS.length; i++) {
+        var ev = PRO_CALENDAR_EVENTS[i];
+        if (proState.calendarFilter !== 'all' && ev.scope !== proState.calendarFilter) continue;
+        html += '<div class="p-3.5 rounded-2xl g-surface-alt border g-border space-y-1.5">' +
+          '<div class="flex flex-wrap items-center justify-between gap-2">' +
+            '<div class="flex items-center gap-1.5">' +
+              '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full ' + (ev.scope === 'domestic' ? 'badge-info' : 'bg-purple-100 text-purple-700') + '">' + ev.scopeLabel + '</span>' +
+              '<span class="text-xs font-extrabold text-blue-600">' + ev.date + '</span>' +
+            '</div>' +
+            '<span class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full ' + ev.impactClass + '">' + ev.impact + '</span>' +
+          '</div>' +
+          '<h4 class="text-xs sm:text-sm font-extrabold">' + ev.title + '</h4>' +
+          '<div class="text-[11px] font-bold text-slate-700 dark:text-slate-300">داده ثبت‌شده / وضعیت: <span class="text-blue-600">' + ev.actual + '</span></div>' +
+          '<p class="text-[11px] g-muted leading-relaxed">' + ev.tradingNote + '</p>' +
+          '<div class="pt-1 flex justify-end">' +
+            '<a href="' + ev.sourceUrl + '" target="_blank" rel="noopener noreferrer" class="text-[11px] font-bold text-blue-600 hover:underline flex items-center gap-1">' +
+              '<span>منبع رویداد</span>' +
+              '<i data-lucide="external-link" class="w-3 h-3"></i>' +
+            '</a>' +
+          '</div>' +
+        '</div>';
+      }
+      container.innerHTML = html;
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    function toggleChecklistItem(id) {
+      for (var i = 0; i < proState.checklist.length; i++) {
+        if (proState.checklist[i].id === id) {
+          proState.checklist[i].checked = !proState.checklist[i].checked;
+          break;
+        }
+      }
+      renderProChecklist();
+    }
+
+    function resetProChecklist() {
+      for (var i = 0; i < proState.checklist.length; i++) {
+        proState.checklist[i].checked = false;
+      }
+      renderProChecklist();
+      showToast('چک‌لیست تأیید ورود بازنشانی شد');
+    }
+
+    function renderProChecklist() {
+      var container = document.getElementById('pro-checklist-items');
+      if (!container) return;
+      var checkedCount = 0;
+      var html = '';
+      for (var i = 0; i < proState.checklist.length; i++) {
+        var item = proState.checklist[i];
+        if (item.checked) checkedCount++;
+        var boxStyle = item.checked
+          ? 'border-emerald-300 dark:border-emerald-800 bg-emerald-50/50 dark:bg-emerald-950/20'
+          : 'g-border g-surface-alt';
+        var iconName = item.checked ? 'check-square' : 'square';
+        var iconColor = item.checked ? 'text-emerald-600' : 'g-muted';
+        html += '<button type="button" onclick="toggleChecklistItem(' + item.id + ')" class="w-full p-3 rounded-2xl border ' + boxStyle + ' flex items-start gap-2.5 text-right transition-all hover:border-blue-400">' +
+          '<i data-lucide="' + iconName + '" class="w-4 h-4 ' + iconColor + ' shrink-0 mt-0.5"></i>' +
+          '<span class="text-xs font-semibold leading-snug">' + item.text + '</span>' +
+        '</button>';
+      }
+      container.innerHTML = html;
+
+      var total = proState.checklist.length;
+      var pct = Math.round((checkedCount / total) * 100);
+      var badge = document.getElementById('checklist-score-badge');
+      var bar = document.getElementById('checklist-progress-bar');
+      var msg = document.getElementById('checklist-verdict-msg');
+
+      if (bar) bar.style.width = pct + '%';
+
+      if (checkedCount >= 5) {
+        if (badge) {
+          badge.textContent = toPersianDigits(pct) + '٪ — تأیید نهایی ورود استاندارد';
+          badge.className = 'font-extrabold px-2.5 py-0.5 rounded-full badge-buy';
+        }
+        if (bar) bar.className = 'h-full bg-emerald-600 transition-all duration-300';
+        if (msg) msg.textContent = 'ستاپ معاملاتی شما از نظر مدیریت ریسک، فاصله از حباب و زمان‌بندی تقویم اقتصادی استاندارد است. می‌توانید پله اول را وارد شوید.';
+      } else if (checkedCount >= 3) {
+        if (badge) {
+          badge.textContent = toPersianDigits(pct) + '٪ — ورود مشروط (حجم کم)';
+          badge.className = 'font-extrabold px-2.5 py-0.5 rounded-full badge-wait';
+        }
+        if (bar) bar.className = 'h-full bg-amber-500 transition-all duration-300';
+        if (msg) msg.textContent = 'برخی شروط ایمنی هنوز تکمیل نیستند. در صورت ورود، حداکثر با ۳۰٪ حجم مجاز وارد شوید و حد ضرر را دقیق رعایت کنید.';
+      } else {
+        if (badge) {
+          badge.textContent = toPersianDigits(pct) + '٪ — ورود پرریسک / ممنوع';
+          badge.className = 'font-extrabold px-2.5 py-0.5 rounded-full badge-sell';
+        }
+        if (bar) bar.className = 'h-full bg-rose-600 transition-all duration-300';
+        if (msg) msg.textContent = 'ورود به معامله با این شرایط ریسک بالایی دارد. منتظر اصلاح قیمت به سطح حمایت یا تکمیل شروط مدیریت سرمایه بمانید.';
+      }
+
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    // ==================== INITIALIZATION ====================
+    window.addEventListener('DOMContentLoaded', function() {
+      loadSavedState();
+      renderTickerStrip();
+      renderAssetCards();
+      renderSelectedAssetDetail();
+      renderNewsCards();
+      runPositionCalculator();
+      runBubbleCalculator();
+      renderJournalList();
+      renderProAssets();
+      renderProCalendar();
+      renderProChecklist();
+      updateProIndicatorChart();
+      if (window.lucide) {
+        window.lucide.createIcons();
+      }
+    });
+  </script>
+</body>
+</html>
